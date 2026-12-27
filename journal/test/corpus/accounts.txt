@@ -87,3 +87,196 @@ Deep account hierarchy
       (account
         (account_name))
       (amount))))
+
+================================================================================
+Punctuation in account names
+================================================================================
+
+2023-01-01 test
+    expenses:food & drink  $1
+    expenses:R&D  $1
+    expenses:kids, school  $1
+    expenses:50% share  $1
+    expenses:"quoted"  $1
+    expenses:me@home  $1
+    expenses:a=b  $1
+    expenses:C#  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Digits and symbols after a single space
+================================================================================
+
+2023-01-01 test
+    expenses:Q1 2026  $1
+    expenses:gifts - family  $1
+    expenses:food / drink  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Brackets inside account names
+================================================================================
+
+2023-01-01 test
+    assets:401(k)  $1
+    assets:401k (old)  $1
+    (assets:401(k))  $1
+    [expenses:a[b]]  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+One space before an amount keeps it in the account name
+================================================================================
+
+2023-01-01 test
+    assets:cash $5
+    equity:opening
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))))
+
+================================================================================
+One space before a semicolon keeps it in the account name
+================================================================================
+
+2023-01-01 test
+    assets:cash ; not a comment
+    equity:opening  ; a comment
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name))
+      (comment))))
+
+================================================================================
+A tab counts as one blank
+================================================================================
+
+2023-01-01 test
+    assets:cash	$5
+    equity:opening		$-5
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Account directive with punctuation
+================================================================================
+
+account expenses:food & drink  ; type:X
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (directive
+    (account
+      (account_name))
+    (comment)))

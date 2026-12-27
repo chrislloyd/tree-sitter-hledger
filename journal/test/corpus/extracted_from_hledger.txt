@@ -11723,7 +11723,6 @@ commodity 1 000. A  ; narrow no-break space
 
 ==================
 1__parentheses_in_the_middle_of_an_account_name_are_ignored_
-:error
 ==================
 
 2009-01-01 x
@@ -11733,7 +11732,21 @@ commodity 1 000. A  ; narrow no-break space
 
 ---
 
-(source_file)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name)))))
 
 ==================
 2__nested_parentheses_are_removed_and_the_outer_brackets_are_used_as_the_type_

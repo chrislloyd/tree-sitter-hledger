@@ -4,40 +4,15 @@ enum TokenType {
   ACCOUNT_NAME,
 };
 
-// Check if character definitely ends the account name
-static bool is_terminator(int32_t c) {
-  return c == 0 || c == '\n' || c == '\r' ||  // end of line/input
-         c == ';' || c == '#' ||               // comment
-         c == '=' || c == '@' ||               // balance assertion / cost spec
-         c == ')' || c == ']' ||               // virtual account brackets
-         c == '\t';                            // tab separator
-}
+static bool is_blank(int32_t c) { return c == ' ' || c == '\t'; }
 
-// Check if character is a letter (ASCII or Unicode)
-// More permissive: anything that's not whitespace, digit, or punctuation
-static bool is_letter(int32_t c) {
-  // ASCII letters
-  if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) return true;
-  // Unicode letters (anything above ASCII that's not a space)
-  if (c > 127) return true;
-  return false;
-}
+static bool is_eol(int32_t c) { return c == 0 || c == '\n' || c == '\r'; }
 
-// Check if character can be part of an account name (not first char)
-static bool is_account_char(int32_t c) {
-  if (is_letter(c)) return true;
-  if (c >= '0' && c <= '9') return true;
-  if (c == '_' || c == ':' || c == '/' || c == '-') return true;
-  if (c == '.' || c == '\\' || c == '\'' || c == '*' || c == '!' || c == '?' || c == '+' || c == '$') return true;
-  return false;
-}
-
-// Check if character can start an account name
-static bool is_account_start_char(int32_t c) {
-  if (is_letter(c)) return true;
-  if (c >= '0' && c <= '9') return true;
-  if (c == '_' || c == '\'') return true;
-  return false;
+// Characters that begin something other than an account: a comment, or the
+// bracket of a virtual posting.
+static bool can_start_account(int32_t c) {
+  return !is_eol(c) && !is_blank(c) && c != ';' && c != '(' && c != '[' &&
+         c != ')' && c != ']' && c != '*' && c != '!';
 }
 
 void *tree_sitter_hledger_external_scanner_create(void) {
@@ -63,69 +38,35 @@ bool tree_sitter_hledger_external_scanner_scan(
     return false;
   }
 
-  // Account must start with a valid character
-  if (!is_account_start_char(lexer->lookahead)) {
+  if (!can_start_account(lexer->lookahead)) {
     return false;
   }
 
-  bool has_content = false;
-
-  while (true) {
+  // hledger's rule: an account name runs until two or more blanks, or the end
+  // of the line. A single blank, and anything after it, is part of the name.
+  // An unmatched closing bracket at the end of a word closes a virtual posting.
+  int depth = 0;
+  while (!is_eol(lexer->lookahead)) {
     int32_t c = lexer->lookahead;
 
-    // Terminator characters end the account name
-    if (is_terminator(c)) {
-      break;
-    }
-
-    // Handle spaces - this is the tricky part
-    // A single space followed by a LETTER continues the account name
-    // Otherwise, the space ends the account name
-    if (c == ' ') {
-      // Mark end before consuming the space
-      lexer->mark_end(lexer);
-
-      // Consume spaces to see what follows
-      int space_count = 0;
-      while (lexer->lookahead == ' ') {
-        space_count++;
-        lexer->advance(lexer, false);
-      }
-
-      // Two+ spaces always ends the account
-      if (space_count >= 2) {
-        break;
-      }
-
-      // Single space - only continue if followed by a letter (word continuation)
-      // This handles "food and drink" but stops at "food 100" or "food @"
-      if (is_letter(lexer->lookahead)) {
-        // The space is part of the account name
-        // We've consumed it, keep scanning
-        has_content = true;
-        continue;
-      }
-
-      // Not followed by letter - end account before the space
-      break;
-    }
-
-    // Regular account character
-    if (is_account_char(c)) {
-      has_content = true;
+    if (is_blank(c)) {
       lexer->advance(lexer, false);
-      lexer->mark_end(lexer);
+      if (is_blank(lexer->lookahead) || is_eol(lexer->lookahead)) break;
       continue;
     }
 
-    // Unknown character - end account name
-    break;
+    if (c == '(' || c == '[') depth++;
+    lexer->advance(lexer, false);
+    if (c == ')' || c == ']') {
+      if (depth > 0) {
+        depth--;
+      } else if (is_blank(lexer->lookahead) || is_eol(lexer->lookahead)) {
+        break;
+      }
+    }
+    lexer->mark_end(lexer);
   }
 
-  if (has_content) {
-    lexer->result_symbol = ACCOUNT_NAME;
-    return true;
-  }
-
-  return false;
+  lexer->result_symbol = ACCOUNT_NAME;
+  return true;
 }
