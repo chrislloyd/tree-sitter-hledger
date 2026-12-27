@@ -1,18 +1,22 @@
 # tree-sitter-hledger
 
-A [Tree Sitter](http://tree-sitter.github.io) grammar for the [hledger](https://hledger.org/) journal format.
+[Tree Sitter](http://tree-sitter.github.io) grammars for [hledger](https://hledger.org/) 2: its journal format, CSV rules files, timedot and timeclock.
 
 ## Features
 
-This grammar provides comprehensive parsing and syntax highlighting for hledger journal files with support for:
+The journal grammar supports:
 
 ### Core Features ✅
 - **Transactions** with dates, status, codes, and descriptions
 - **Postings** with accounts and amounts
 - **Virtual postings** (parentheses and brackets)
-- **Balance assertions** (`=` and `==`)
-- **Cost/price specifications** (`@` and `@@`)
-- **Comments** (`;` and `#`)
+- **Balance assertions** and assignments (`=`, `==`, `=*` and `==*`)
+- **Amount expressions** (`$50.20 + $16.54`, `($92 + $15) / 3`)
+- **Lots** (`{2026-01-15, "label", $50}`, and Ledger's `{$50} [DATE] (NOTE)`)
+- **Assert rules** (`assert none daily  type:A balance:<0`)
+- **Auto postings**
+- **Costs** (`@` and `@@`)
+- **Comments** (`;`, or `#` and `*` on a line of their own)
 - **Directives** (account, commodity, include, alias, payee, tag, P, decimal-mark)
 - **Periodic transactions** (with `~` and intervals)
 - **Multi-format number parsing** (1,234.56, 1.234,56, scientific notation)
@@ -35,11 +39,7 @@ Eventually, I would like to use this to create a `hledger` autoformatter.
 
 Future enhancements to consider:
 
-- [ ] Secondary dates
-- [ ] Posting dates
-- [ ] Balance assignments
-- [ ] Auto-postings
-- [ ] More directive types
+- [ ] Tags and posting dates inside comments
 - [ ] Error recovery improvements
 
 ## Installation & Usage
@@ -97,9 +97,21 @@ npm run codegen
 The extraction process:
 - Scans 600+ test files from hledger's test suite
 - Extracts journal content from shelltest format
-- Generates `corpus/extracted_from_hledger.txt` with smart merging
-- **Preserves any manual parse tree assertions** you've written
-- Never overwrites your custom work
+- Generates `extracted_from_hledger.txt` for each grammar, with the trees the grammar gives now
+
+So those tests only show what changed, not what's right. To find out what's right, ask hledger:
+
+```bash
+# Compare every corpus example with hledger's own reading of it
+npm run check
+
+# The same, for random journals and mutations of real ones
+npm run fuzz -- --count 5000
+```
+
+Both need hledger 2 on the `PATH`, or in `$HLEDGER`.
+
+Known gap: a currency symbol with brackets in it has to be in double quotes.
 
 #### Running Tests
 

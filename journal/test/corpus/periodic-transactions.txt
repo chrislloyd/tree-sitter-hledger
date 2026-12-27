@@ -10,7 +10,6 @@ Monthly periodic transaction
 (source_file
   (transaction
     (interval)
-    (description)
     (posting
       (account
         (account_name))
@@ -28,7 +27,6 @@ Weekly periodic transaction
 (source_file
   (transaction
     (interval)
-    (description)
     (posting
       (account
         (account_name))
@@ -46,7 +44,6 @@ Every N periods
 (source_file
   (transaction
     (interval)
-    (description)
     (posting
       (account
         (account_name))
@@ -64,8 +61,6 @@ Periodic transaction with status
 (source_file
   (transaction
     (interval)
-    (status)
-    (description)
     (posting
       (account
         (account_name))
@@ -83,7 +78,6 @@ Simple period expression
 (source_file
   (transaction
     (interval)
-    (description)
     (posting
       (account
         (account_name))

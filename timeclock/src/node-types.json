@@ -8,15 +8,19 @@
       "required": true,
       "types": [
         {
+          "type": "account",
+          "named": true
+        },
+        {
           "type": "comment",
           "named": true
         },
         {
-          "type": "content",
+          "type": "datetime",
           "named": true
         },
         {
-          "type": "datetime",
+          "type": "description",
           "named": true
         }
       ]
@@ -31,11 +35,11 @@
       "required": true,
       "types": [
         {
-          "type": "comment",
+          "type": "account",
           "named": true
         },
         {
-          "type": "content",
+          "type": "comment",
           "named": true
         },
         {
@@ -49,6 +53,25 @@
     "type": "comment_line",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "other_entry",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": true,
+      "types": [
+        {
+          "type": "comment",
+          "named": true
+        },
+        {
+          "type": "datetime",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "source_file",
@@ -70,21 +93,41 @@
         {
           "type": "comment_line",
           "named": true
+        },
+        {
+          "type": "other_entry",
+          "named": true
         }
       ]
     }
+  },
+  {
+    "type": "O",
+    "named": false
+  },
+  {
+    "type": "account",
+    "named": true
+  },
+  {
+    "type": "b",
+    "named": false
   },
   {
     "type": "comment",
     "named": true
   },
   {
-    "type": "content",
+    "type": "datetime",
     "named": true
   },
   {
-    "type": "datetime",
+    "type": "description",
     "named": true
+  },
+  {
+    "type": "h",
+    "named": false
   },
   {
     "type": "i",

@@ -20,7 +20,8 @@ commodity USD
 --------------------------------------------------------------------------------
 
 (source_file
-  (directive))
+  (directive
+    (commodity)))
 
 ================================================================================
 Price directive
@@ -67,7 +68,8 @@ payee John Doe
 --------------------------------------------------------------------------------
 
 (source_file
-  (directive))
+  (directive
+    (payee)))
 
 ================================================================================
 Tag directive
@@ -79,8 +81,7 @@ tag important
 
 (source_file
   (directive
-    (account
-      (account_name))))
+    (tag_name)))
 
 ================================================================================
 Include directive
@@ -146,16 +147,17 @@ alias cash = assets:wallet:cash
   (directive
     (account
       (account_name)))
-  (directive)
+  (directive
+    (commodity))
   (directive
     (date)
     (commodity)
     (amount))
   (directive)
-  (directive)
   (directive
-    (account
-      (account_name)))
+    (payee))
+  (directive
+    (tag_name))
   (directive
     (filepath))
   (directive))

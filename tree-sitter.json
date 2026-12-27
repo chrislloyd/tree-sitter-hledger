@@ -10,18 +10,21 @@
     {
       "name": "hledger_timeclock",
       "path": "timeclock",
+      "highlights": "queries/timeclock/highlights.scm",
       "scope": "source.hledger.timeclock",
       "file-types": ["timeclock"]
     },
     {
       "name": "hledger_timedot",
       "path": "timedot",
+      "highlights": "queries/timedot/highlights.scm",
       "scope": "source.hledger.timedot",
       "file-types": ["timedot"]
     },
     {
       "name": "hledger_csv",
       "path": "csv",
+      "highlights": "queries/csv/highlights.scm",
       "scope": "source.hledger.csv",
       "file-types": ["rules"]
     }

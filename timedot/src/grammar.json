@@ -3,53 +3,66 @@
   "name": "hledger_timedot",
   "rules": {
     "source_file": {
-      "type": "REPEAT",
-      "content": {
-        "type": "CHOICE",
-        "members": [
-          {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "_preamble_line"
+                },
+                "named": true,
+                "value": "comment_line"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_newline"
+              }
+            ]
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
             "type": "SYMBOL",
             "name": "day"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "comment_line"
-          },
-          {
-            "type": "SYMBOL",
-            "name": "_newline"
           }
-        ]
-      }
+        }
+      ]
     },
     "day": {
-      "type": "PREC_RIGHT",
-      "value": 0,
-      "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "SYMBOL",
-            "name": "date_header"
-          },
-          {
-            "type": "REPEAT",
-            "content": {
-              "type": "CHOICE",
-              "members": [
-                {
-                  "type": "SYMBOL",
-                  "name": "entry"
-                },
-                {
-                  "type": "SYMBOL",
-                  "name": "comment_line"
-                }
-              ]
-            }
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "date_header"
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "SYMBOL",
+                "name": "entry"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "comment_line"
+              },
+              {
+                "type": "SYMBOL",
+                "name": "_newline"
+              }
+            ]
           }
-        ]
-      }
+        }
+      ]
     },
     "date_header": {
       "type": "SEQ",
@@ -58,8 +71,8 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "PATTERN",
-              "value": "\\*+"
+              "type": "SYMBOL",
+              "name": "_date_stars"
             },
             {
               "type": "BLANK"
@@ -96,36 +109,19 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
         }
       ]
     },
     "date": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "\\d{4}"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[-./]"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\d{1,2}"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[-./]"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\d{1,2}"
-          }
-        ]
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "PATTERN",
+          "value": "(\\d+[-\\/.])?\\d{1,2}[-\\/.]\\d{1,2}"
+        }
       }
     },
     "description": {
@@ -135,13 +131,25 @@
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "[^\\n;]+"
+          "value": "[^\\r\\n;]+"
         }
       }
     },
     "entry": {
       "type": "SEQ",
       "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_entry_stars"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
         {
           "type": "SYMBOL",
           "name": "account"
@@ -172,64 +180,36 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
         }
       ]
-    },
-    "account": {
-      "type": "PATTERN",
-      "value": "[^\\s;#][^\\s]*"
     },
     "quantity": {
       "type": "TOKEN",
       "content": {
-        "type": "PREC",
-        "value": -1,
-        "content": {
-          "type": "CHOICE",
-          "members": [
-            {
-              "type": "PATTERN",
-              "value": "\\.+"
-            },
-            {
-              "type": "PATTERN",
-              "value": "[a-zA-Z]+"
-            },
-            {
-              "type": "PATTERN",
-              "value": "\\d+[.,]\\d+h?"
-            },
-            {
-              "type": "PATTERN",
-              "value": "\\d+h?"
-            },
-            {
-              "type": "PATTERN",
-              "value": "\\d+m"
-            },
-            {
-              "type": "PATTERN",
-              "value": "[.,]\\d+h?"
-            }
-          ]
-        }
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "PATTERN",
+            "value": "\\.([ ]*\\.)*"
+          },
+          {
+            "type": "PATTERN",
+            "value": "\\p{L}([ \\t]*\\p{L})*",
+            "flags": "u"
+          },
+          {
+            "type": "PATTERN",
+            "value": "([+-] *)?(\\d+([.,'_ ]\\d+)*[.,]?|[.,]\\d+)([eE][+-]?\\d+)?(s|mo|m|h|d|w|y)?"
+          }
+        ]
       }
     },
     "comment": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": ";"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[^\\n]*"
-          }
-        ]
+        "type": "PATTERN",
+        "value": ";[^\\r\\n]*"
       }
     },
     "comment_line": {
@@ -238,22 +218,29 @@
         {
           "type": "TOKEN",
           "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[;#*]"
-              },
-              {
-                "type": "PATTERN",
-                "value": "[^\\n]*"
-              }
-            ]
+            "type": "PATTERN",
+            "value": "[;#][^\\r\\n]*"
           }
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
+        }
+      ]
+    },
+    "_preamble_line": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "TOKEN",
+          "content": {
+            "type": "PATTERN",
+            "value": "[;#*][^\\r\\n]*"
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_eol"
         }
       ]
     },
@@ -265,12 +252,33 @@
   "extras": [
     {
       "type": "PATTERN",
-      "value": " +"
+      "value": "[ \\t]+"
     }
   ],
   "conflicts": [],
   "precedences": [],
-  "externals": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "account"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_date_stars"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_entry_stars"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_eol"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_error_sentinel"
+    }
+  ],
   "inline": [],
   "supertypes": [],
   "reserved": {}

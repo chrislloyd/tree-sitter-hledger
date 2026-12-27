@@ -1,56 +1,62 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// Tracks hledger-lib/Hledger/Read/TimedotReader.hs in hledger 2.
+// Account names and org heading stars are told apart in src/scanner.c.
+
 module.exports = grammar({
   name: "hledger_timedot",
 
-  extras: () => [/ +/],
+  extras: () => [/[ \t]+/],
+
+  externals: ($) => [$.account, $._date_stars, $._entry_stars, $._eol, $._error_sentinel],
 
   rules: {
+    // Before the first date line, there can only be comments
     source_file: ($) =>
-      repeat(choice($.day, $.comment_line, $._newline)),
+      seq(
+        repeat(choice(alias($._preamble_line, $.comment_line), $._newline)),
+        repeat($.day),
+      ),
 
     day: ($) =>
-      prec.right(seq($.date_header, repeat(choice($.entry, $.comment_line)))),
+      seq($.date_header, repeat(choice($.entry, $.comment_line, $._newline))),
 
     date_header: ($) =>
       seq(
-        optional(/\*+/),
+        optional($._date_stars),
         $.date,
         optional($.description),
         optional($.comment),
-        $._newline,
+        $._eol,
       ),
 
-    date: () => token(seq(/\d{4}/, /[-./]/, /\d{1,2}/, /[-./]/, /\d{1,2}/)),
+    date: () => token(prec(1, /(\d+[-\/.])?\d{1,2}[-\/.]\d{1,2}/)),
 
-    description: () => token(prec(-1, /[^\n;]+/)),
+    description: () => token(prec(-1, /[^\r\n;]+/)),
 
-    // Account followed by optional quantity
     entry: ($) =>
       seq(
+        optional($._entry_stars),
         $.account,
         optional($.quantity),
         optional($.comment),
-        $._newline,
+        $._eol,
       ),
-
-    account: () => /[^\s;#][^\s]*/,
 
     quantity: () =>
-      token(
-        prec(-1, choice(
-          /\.+/,              // dots: .... (each dot = 0.25)
-          /[a-zA-Z]+/,        // letter dots: aabbaca
-          /\d+[.,]\d+h?/,     // decimal: 0.25, 0,25, 1.5h
-          /\d+h?/,            // integer hours: 1, 4, 1h
-          /\d+m/,             // minutes: 15m, 30m
-          /[.,]\d+h?/,        // leading decimal: .25, ,25
-        )),
-      ),
+      token(choice(
+        // dots, each a quarter of an hour; spaces between them are ignored
+        /\.([ ]*\.)*/,
+        // letters: a quarter hour each, tagged with the letter
+        /\p{L}([ \t]*\p{L})*/u,
+        // a number, with an optional unit
+        /([+-] *)?(\d+([.,'_ ]\d+)*[.,]?|[.,]\d+)([eE][+-]?\d+)?(s|mo|m|h|d|w|y)?/,
+      )),
 
-    comment: () => token(seq(";", /[^\n]*/)),
-    comment_line: ($) => seq(token(seq(/[;#*]/, /[^\n]*/)), $._newline),
+    comment: () => token(/;[^\r\n]*/),
+    comment_line: ($) => seq(token(/[;#][^\r\n]*/), $._eol),
+    _preamble_line: ($) => seq(token(/[;#*][^\r\n]*/), $._eol),
     _newline: () => /\r?\n/,
   },
 });

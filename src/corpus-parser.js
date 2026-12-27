@@ -44,7 +44,7 @@ class CorpusParser {
       const parts = bodySection.split(/^-{3,}$/m);
       if (parts.length < 2) continue;
       
-      const input = parts[0].trim();
+      const input = parts[0].replace(/^(\s*\n)+/, '').trimEnd();
       const expectedOutput = parts[1].trim();
       
       // Parse attributes from test name section

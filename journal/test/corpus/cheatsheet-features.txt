@@ -44,7 +44,8 @@ payee Whole Foods Market
 --------------------------------------------------------------------------------
 
 (source_file
-  (directive))
+  (directive
+    (payee)))
 
 ================================================================================
 Tag directive
@@ -56,8 +57,7 @@ tag business-trip
 
 (source_file
   (directive
-    (account
-      (account_name))))
+    (tag_name)))
 
 ================================================================================
 Include directive
@@ -108,7 +108,8 @@ Dot date format
       (amount))))
 
 ================================================================================
-Hash inline comments
+Hash inline comments are an error
+:error
 ================================================================================
 
 2024-01-01 test
@@ -116,12 +117,4 @@ Hash inline comments
 
 --------------------------------------------------------------------------------
 
-(source_file
-  (transaction
-    (date)
-    (description)
-    (posting
-      (account
-        (account_name))
-      (amount)
-      (comment))))
+(source_file)

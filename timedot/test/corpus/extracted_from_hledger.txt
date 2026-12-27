@@ -62,3 +62,119 @@ e
     (comment_line)
     (entry
       (account))))
+
+==================
+6__an_org_heading_prefix_on_a_date_line_is_ignored_
+==================
+
+* 2024 work
+** Q1
+*** 2024-02-29
+yoga  .
+
+---
+
+(source_file
+  (comment_line)
+  (comment_line)
+  (day
+    (date_header
+      (date))
+    (entry
+      (account)
+      (quantity))))
+
+==================
+is_parsed_as_an_entry__so_a_heading_like_______done__becomes_a_zero_time_posting__
+==================
+
+2024-01-01
+**** DONE
+yoga  .
+
+---
+
+(source_file
+  (day
+    (date_header
+      (date))
+    (entry
+      (account))
+    (entry
+      (account)
+      (quantity))))
+
+==================
+test_13
+==================
+
+*** 2023-02-29
+yoga  ....
+
+---
+
+(source_file
+  (day
+    (date_header
+      (date))
+    (entry
+      (account)
+      (quantity))))
+
+==================
+test_15
+==================
+
+2023-01-01
+a  1d
+b  1w
+c  1mo
+d  1y
+
+---
+
+(source_file
+  (day
+    (date_header
+      (date))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))))
+
+==================
+test_17
+==================
+
+2023-01-01
+a  10m
+a  10m
+a  10m
+b  1s
+
+---
+
+(source_file
+  (day
+    (date_header
+      (date))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))
+    (entry
+      (account)
+      (quantity))))

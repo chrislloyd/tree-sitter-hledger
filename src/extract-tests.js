@@ -2,11 +2,14 @@
 
 const fs = require('fs');
 const path = require('path');
+const { parseErrors } = require('./parse-errors');
 const { CorpusParser } = require('./corpus-parser');
 
 // Map source test filenames to grammar directories
 const FORMAT_MAP = {
   'csv':       'csv',
+  'csv-merge': 'csv',
+  'csv-encoding': 'csv',
   'timeclock': 'timeclock',
   'timedot':   'timedot',
   'add':       null, // skip (interactive prompts)
@@ -65,15 +68,23 @@ function extractFromTest(content, testName) {
         break;
       }
 
-      if (inJournal && line.trim() !== '') {
+      if (inJournal) {
         journalContent += line + '\n';
       }
     }
 
+    // csv tests hold some CSV data, then a RULES line, then the rules
+    if (FORMAT_MAP[testName] === 'csv') {
+      const at = journalContent.search(/^RULES$/m);
+      journalContent = at < 0 ? '' : journalContent.slice(at + 'RULES'.length);
+    }
+    // these lines would end the test early in a corpus file
+    if (/^(={3,}|-{3,})/m.test(journalContent)) continue;
+
     if (journalContent.trim()) {
       tests.push({
         name: testDescription || `test_${i}`,
-        content: journalContent.trim(),
+        content: journalContent.replace(/^(\s*\n)+/, '').trimEnd(),
         source: testName
       });
     }
@@ -139,6 +150,17 @@ ${comment}${assertion}`;
   }).join('\n\n');
 
   return { content, preservedCount, newCount, updatedCount };
+}
+
+function markErrors(format, corpusFile) {
+  const parser = new CorpusParser();
+  parser.parseFile(corpusFile);
+  const errors = parseErrors(parser.tests.map((test) => test.input + '\n'), format);
+  parser.tests.forEach((test, i) => {
+    delete test.attributes.error;
+    if (errors[i]) { test.attributes.error = true; test.expectedOutput = '(source_file)'; }
+  });
+  fs.writeFileSync(corpusFile, parser.toString() + '\n');
 }
 
 function extractTestCases() {
@@ -218,9 +240,13 @@ function extractTestCases() {
     console.log(`${format}: ${tests.length} tests (${result.preservedCount} preserved, ${result.newCount} new, ${result.updatedCount} updated) → ${outputFile}`);
   }
 
+  // Where the grammar finds an error, say so. Whether it's right to is checked
+  // against hledger itself, by "npm run check".
+  for (const [format, outputFile] of Object.entries(outputPaths)) markErrors(format, outputFile);
+
   // Write summary to journal dir
   const summary = [
-    `# Extraction Summary - ${new Date().toISOString()}`,
+    "# Extraction summary",
     '',
     ...Object.entries(testsByFormat).map(([format, tests]) =>
       `${format}: ${tests.length} tests`

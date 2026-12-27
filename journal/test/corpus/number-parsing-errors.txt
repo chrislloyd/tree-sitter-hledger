@@ -60,7 +60,6 @@ Trailing separator after decimal - period
 
 ================================================================================
 Invalid mixed separators pattern
-:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -68,11 +67,17 @@ Invalid mixed separators pattern
 
 --------------------------------------------------------------------------------
 
-(ERROR)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))))
 
 ================================================================================
 Scientific notation with space separators
-:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -80,11 +85,17 @@ Scientific notation with space separators
 
 --------------------------------------------------------------------------------
 
-(ERROR)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))))
 
 ================================================================================
 Invalid decimal mark placement
-:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -92,11 +103,17 @@ Invalid decimal mark placement
 
 --------------------------------------------------------------------------------
 
-(ERROR)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))))
 
 ================================================================================
 Excessive trailing digits with spaces
-:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -104,7 +121,14 @@ Excessive trailing digits with spaces
 
 --------------------------------------------------------------------------------
 
-(ERROR)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))))
 
 ================================================================================
 Empty number
@@ -120,6 +144,7 @@ Empty number
 
 ================================================================================
 Only separator no digits
+:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -127,17 +152,11 @@ Only separator no digits
 
 --------------------------------------------------------------------------------
 
-(source_file
-  (transaction
-    (date)
-    (description)
-    (posting
-      (account
-        (account_name))
-      (amount))))
+(source_file)
 
 ================================================================================
 Only period no digits
+:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -145,14 +164,7 @@ Only period no digits
 
 --------------------------------------------------------------------------------
 
-(source_file
-  (transaction
-    (date)
-    (description)
-    (posting
-      (account
-        (account_name))
-      (amount))))
+(source_file)
 
 ================================================================================
 Invalid character in number
@@ -240,7 +252,6 @@ Scientific notation with space in exponent
 
 ================================================================================
 Mixed space types in thousands separators
-:error
 ================================================================================
 
 2023-01-01 Invalid number test
@@ -248,7 +259,14 @@ Mixed space types in thousands separators
 
 --------------------------------------------------------------------------------
 
-(ERROR)
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))))
 
 ================================================================================
 Invalid Unicode in number

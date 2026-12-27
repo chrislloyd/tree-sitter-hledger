@@ -1,337 +1,349 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// Tracks hledger 2's own parsers, in hledger-lib/Hledger/Read/JournalReader.hs
+// and Common.hs. Anything that depends on how many blanks follow a word
+// (account names, period expressions) lives in src/scanner.c.
+
 const WHITESPACE = /[ \t]+/;
+
+// An unquoted commodity symbol: hledger's isNonsimpleCommodityChar, inverted.
+// A closing parenthesis is left out too, and some characters at the start,
+// since those can mean something else there.
+const LEFT_SYMBOL = /[^\s\d\-+.@*;"{}=(),][^\s\d\-+.@*;"{}=)]*/;
+const RIGHT_SYMBOL = /[^\s\d\-+.@*;"{}=(),\/\[][^\s\d\-+.@*;"{}=)]*/;
+
+// Digit group marks: . , ' _ and various spaces.
+const GROUP_MARK = /[.,'_ \u00a0\u2002\u2003\u2005\u2008\u2009\u202f\u205f]/;
 
 module.exports = grammar({
   name: "hledger",
 
   extras: () => [WHITESPACE],
 
-  externals: ($) => [$.account_name],
+  externals: ($) => [
+    $.account_name,
+    $._virtual_account_name,
+    $._bracketed_account_name,
+    $._virtual_start,
+    $._bracketed_start,
+    $._indent,
+    $._eol,
+    $._period,
+    $._assert_period,
+    $._error_sentinel,
+  ],
 
   rules: {
     source_file: ($) =>
-      repeat(choice($.transaction, $.auto_posting_rule, $.directive, $.comment_block, $.comment_line, $._ignored_line, $._newline)),
+      repeat(choice(
+        $.transaction,
+        $.auto_posting_rule,
+        $.directive,
+        $.comment_block,
+        $.comment_line,
+        $._ignored_line,
+        $._python_block,
+        $._newline,
+      )),
+
+    // -- Transactions
 
     transaction: ($) =>
       prec.right(seq(
         choice(
-          $.date, // fixed
+          seq($.date, optional(seq(token.immediate("="), $.date))),
           seq("~", $.interval), // periodic
         ),
-        optional(seq("=", $.date)), // secondary/auxiliary date
         optional($.status),
         optional($.code),
         optional($.description),
         optional($.comment),
-        $._newline,
-        repeat(choice($.posting, $._posting_comment)),
+        $._eol,
+        repeat($._posting_line),
       )),
 
-    // Auto-posting rules: = QUERY followed by postings
+    // = QUERY, followed by postings
     auto_posting_rule: ($) =>
       prec.right(seq(
         "=",
         optional($.query),
         optional($.comment),
-        $._newline,
-        repeat(choice($.posting, $._posting_comment)),
+        $._eol,
+        repeat($._posting_line),
       )),
 
-    // Comment line within a transaction (between postings)
-    _posting_comment: ($) => prec(-1, seq($._comment, $._newline)),
+    _posting_line: ($) =>
+      seq($._indent, choice($.posting, seq($.comment, $._eol))),
 
-    // Query pattern for auto-posting rules
-    query: () => token(/[^\r\n;]+/),
+    query: () => token(prec(-1, /[^\s;][^\r\n;]*/)),
 
-    interval: ($) =>
-      choice(
-        // Simple intervals (case-insensitive)
-        /[Dd]aily/,
-        /[Ww]eekly/,
-        /[Mm]onthly/,
-        /[Qq]uarterly/,
-        /[Yy]early/,
-        /[Bb]iweekly/,
-        /[Bb]imonthly/,
-        /[Ff]ortnightly/,
-        // Complex "every ..." patterns (tokenized to capture full pattern)
-        $._every_interval,
-        // Relative intervals
-        $._relative_interval,
-        // Specific dates
-        $.date,
-        // Day-only shorthand (e.g., "~ 15" for "every 15th")
-        $._day,
-      ),
-
-    // Relative interval expressions like "next month", "last year", "this quarter"
-    _relative_interval: () => token(choice(
-      seq(choice("next", "last", "this", "Next", "Last", "This"), / +/, choice("day", "week", "month", "quarter", "year")),
-    )),
-
-    // Match entire "every ..." pattern as a token including optional date bounds
-    _every_interval: () => {
-      const WEEKDAY = /[Mm]onday|[Tt]uesday|[Ww]ednesday|[Tt]hursday|[Ff]riday|[Ss]aturday|[Ss]unday|[Mm]on|[Tt]ue|[Ww]ed|[Tt]hu|[Ff]ri|[Ss]at|[Ss]un/;
-      const MONTH = /[Jj]anuary|[Ff]ebruary|[Mm]arch|[Aa]pril|[Mm]ay|[Jj]une|[Jj]uly|[Aa]ugust|[Ss]eptember|[Oo]ctober|[Nn]ovember|[Dd]ecember|[Jj]an|[Ff]eb|[Mm]ar|[Aa]pr|[Jj]un|[Jj]ul|[Aa]ug|[Ss]ep|[Oo]ct|[Nn]ov|[Dd]ec/;
-      return token(
-        seq(
-          "every",
-          / +/,
-          choice(
-            seq(/\d+/, / +/, /(days?|weeks?|months?|quarters?|years?)/),
-            seq(/\d+(st|nd|rd|th)/, / +/, "day", optional(seq(/ +/, "of", / +/, "month"))),
-            seq(/\d+(st|nd|rd|th)/, / +/, WEEKDAY),
-            seq(MONTH, / +/, /\d+(st|nd|rd|th)/),
-            seq(/\d+(st|nd|rd|th)/, / +/, MONTH),
-            "weekday",
-            "weekendday",
-            WEEKDAY,
-          ),
-          // Optional date bounds
-          optional(
-            seq(
-              / +/,
-              choice(
-                seq("from", / +/, /\d+[-/.]\d+([-/.]\d+)?/, / +/, "to", / +/, /\d+[-/.]\d+([-/.]\d+)?/),
-                seq("from", / +/, /\d{4}/, / +/, "to", / +/, /\d{4}/),
-                seq("from", / +/, /\d+[-/.]\d+([-/.]\d+)?/),
-                seq("from", / +/, /\d{4}/),
-                seq("to", / +/, /\d+[-/.]\d+([-/.]\d+)?/),
-                seq("to", / +/, /\d{4}/),
-              ),
-            ),
-          ),
-        ),
-      );
-    },
+    // The text of a period expression, up to two blanks or a comment
+    interval: ($) => $._period,
 
     status: () => choice("*", "!"),
 
-    code: () =>
-      token(
-        seq(
-          "(", // opening paren
-          /[^)]*/, // any content except closing paren
-          ")", // closing paren
-        ),
-      ),
+    code: () => token(seq("(", /[^)\r\n]*/, ")")),
 
-    // Use low precedence (-1) so that specific tokens like status (*) and code (...)
-    // are matched first when there's ambiguity, rather than being consumed by description
+    // Low precedence, so that status and code are matched first
     description: () => token(prec(-1, /[^\r\n;]+/)),
 
     posting: ($) =>
       seq(
-        $._whitespace, // postings must be indented
         optional($.status),
         choice(
-          $.account, // regular account
-          seq("(", $.account, ")"), // virtual account
-          seq("[", $.account, "]"), // balanced virtual account
+          $.account,
+          // (virtual) and [balanced virtual] postings
+          seq($._virtual_start, choice(
+            seq("(", alias($._virtual_account, $.account), ")"),
+            seq("[", alias($._virtual_account, $.account), "]"),
+          )),
+          // an ordinary account that only starts with a bracket
+          seq($._bracketed_start, alias($._bracketed_account, $.account)),
         ),
-        optional(
-          choice(
-            seq(
-              optional("*"), // multiplier modifier for auto-posting rules
-              $.amount,
-              optional($.cost_spec),
-              optional($.balance_assertion),
-            ),
-            seq($.cost_spec, optional($.balance_assertion)),
-            $.balance_assertion,
-          ),
-        ),
+        optional(choice(
+          seq($.amount, repeat($._annotation)),
+          // multiplier, in auto posting rules
+          seq("*", alias($._simple_amount, $.amount), repeat($._annotation)),
+        )),
+        optional($.balance_assertion),
         optional($.comment),
-        $._newline,
+        $._eol,
       ),
 
-    // Account names can contain single spaces; 2+ spaces ends the name
     account: ($) => $.account_name,
+    _virtual_account: ($) => alias($._virtual_account_name, $.account_name),
+    _bracketed_account: ($) => alias($._bracketed_account_name, $.account_name),
 
-    amount: ($) =>
-      choice(
-        // Negative commodity before number: -$100, -€50
-        seq("-", $._commodity_prefix, $._number),
-        // Commodity before number: $100, €50, £25, EUR6024
-        seq($._commodity_prefix, $._number),
-        // Number before commodity with space: 100 USD, -50.25 EUR
-        prec(1, seq($._number, /[ \t]+/, $._commodity)),
-        // Number before commodity no space: 1A, 100USD
-        seq($._number, $._commodity_suffix),
-        // Number only (assumes default commodity)
-        $._number,
-      ),
+    // -- Amounts
 
-    commodity: ($) => $._commodity,
+    // A posting amount or cost can be an arithmetic expression (hledger 2)
+    amount: ($) => $._sum,
 
-    cost_spec: ($) =>
+    _sum: ($) =>
+      choice($._product, prec.left(1, seq($._sum, choice("+", "-"), $._product))),
+    _product: ($) =>
+      choice($._factor, prec.left(2, seq($._product, choice("*", "/"), $._factor))),
+    _factor: ($) =>
+      choice($._simple_amount, seq(optional($._sign), "(", $._sum, ")")),
+
+    _simple_amount: ($) =>
       seq(
-        token(seq(/[ \t]*/, choice("@@", "@"))),
-        $.amount,
+        optional($._sign),
+        choice(
+          seq($._left_symbol, optional($._sign), $._number), // $100, EUR -5
+          seq($._number, optional($._right_symbol)), // 100 USD, 0.5h, 42
+        ),
       ),
+
+    _sign: () => choice("-", "+"),
+
+    commodity: ($) => $._left_symbol,
+    _left_symbol: ($) => choice(token(LEFT_SYMBOL), $._quoted_symbol),
+    _right_symbol: ($) => choice(token(RIGHT_SYMBOL), $._quoted_symbol),
+    _quoted_symbol: () => token(/"[^";\r\n]*"/),
+
+    _number: () =>
+      token(seq(
+        choice(
+          seq(/\d+/, repeat(seq(GROUP_MARK, /\d+/)), optional(/[.,]/)),
+          seq(/[.,]/, /\d+/),
+        ),
+        optional(seq(/[eE]/, optional(seq(/[+-]/, / */)), /\d+/)),
+      )),
+
+    // What can follow an amount, in any order
+    _annotation: ($) =>
+      choice($.cost_spec, $.cost_basis, $.lot_date, $.lot_note, $.valuation),
+
+    // @ UNIT, @@ TOTAL, and Ledger's (@) and (@@)
+    cost_spec: ($) => seq(choice("@", "@@", "(@)", "(@@)"), $.amount),
+
+    // {DATE, "LABEL", COST}, all parts optional; doubled braces for a total
+    cost_basis: ($) =>
+      seq(
+        choice("{", "{{"),
+        optional(choice(
+          seq(
+            $._lot_day,
+            optional(seq(",", $.lot_label)),
+            optional(seq(",", $._lot_cost)),
+          ),
+          seq($.lot_label, optional(seq(",", $._lot_cost))),
+          $._lot_cost,
+        )),
+        choice("}", "}}"),
+      ),
+    _lot_day: ($) => alias(token(/\d{4}-\d{1,2}-\d{1,2}/), $.date),
+    _lot_cost: ($) => alias($._simple_amount, $.amount),
+    lot_label: () => token(prec(1, /"[^"\r\n]*"/)),
+
+    // Ledger-style [DATE], (NOTE) and ((VALUE)), after an amount
+    lot_date: ($) => seq("[", $.date, "]"),
+    lot_note: () => token(/\([^)@\r\n(][^)\r\n]*\)|\(\)/),
+    valuation: () => token(/\(\([^)\r\n]*\)\)/),
 
     balance_assertion: ($) =>
       seq(
-        token(seq(/[ \t]*/, choice("==*", "=*", "==", "="))),
-        $.amount,
+        choice("=", "==", "=*", "==*"),
+        alias($._simple_amount, $.amount),
         optional($.cost_spec),
       ),
 
+    // -- Directives
+
     directive: ($) =>
-      seq(
+      prec.right(seq(
+        optional(choice("!", "@")),
         choice(
-          seq("account", $.account),
-          seq("commodity", optional($._rest_of_line)),
-          seq("P", $.date, $.commodity, $.amount),
-          seq("decimal-mark", field("mark", choice(".", ","))),
-          seq("payee", field("payee", $._rest_of_line)),
-          seq("tag", $.account),
+          $._account_directive,
+          $._commodity_directive,
+          $._assert_directive,
+          $._line_directive,
+        ),
+      )),
+
+    _account_directive: ($) =>
+      prec.right(seq(
+        "account",
+        $.account,
+        optional($.comment),
+        $._eol,
+        repeat(seq($._indent, choice(
+          seq($.comment, $._eol),
+          seq(alias(token(prec(1, /alias[ \t]/)), "alias"), alias($._rest_of_line, $.account), $._eol),
+          seq($._rest_of_line, $._eol),
+        ))),
+      )),
+
+    _commodity_directive: ($) =>
+      prec.right(seq(
+        "commodity",
+        choice($.commodity, alias($._simple_amount, $.amount)),
+        optional($.comment),
+        $._eol,
+        repeat(seq($._indent, choice(
+          seq($.comment, $._eol),
+          seq(
+            alias(token(prec(1, /format[ \t]/)), "format"),
+            alias($._simple_amount, $.amount),
+            optional($.comment),
+            $._eol,
+          ),
+          seq($._rest_of_line, $._eol),
+        ))),
+      )),
+
+    // assert none|some[ PERIOD][  QUERY], with optional skip lines (hledger 2)
+    _assert_directive: ($) =>
+      prec.right(seq(
+        "assert",
+        choice("none", "some"),
+        optional(alias($._assert_interval, $.interval)),
+        optional($.query),
+        optional($.comment),
+        $._eol,
+        repeat(seq($._indent, choice(
+          seq($.comment, $._eol),
+          seq("skip", $.interval, optional($.comment), $._eol),
+        ))),
+      )),
+    _assert_interval: ($) => $._assert_period,
+
+    _line_directive: ($) =>
+      prec.right(seq(
+        choice(
+          seq("P", $.date, optional($.time), $.commodity, alias($._simple_amount, $.amount), repeat($._annotation), optional($._rest_of_line)),
+          seq("decimal-mark", field("mark", choice(".", ",")), optional($._rest_of_line)),
+          seq("payee", field("payee", alias($._payee, $.payee))),
+          seq("tag", $.tag_name),
           seq("include", $.filepath),
-          seq("D", $.amount),
-          seq("Y", $._rest_of_line),
-          seq("year", $._rest_of_line),
-          // Tokenize multi-word directives to avoid _whitespace/extras ambiguity
-          seq(token(seq("apply", / +/, "year")), $._rest_of_line),
-          seq(token(seq("apply", / +/, "account")), $._rest_of_line),
-          token(seq("end", / +/, "apply", / +/, "account")),
-          token(seq("end", / +/, "apply", / +/, "year")),
-          token(seq("end", / +/, "apply")),
-          token(seq("end", / +/, "comment")),
+          seq("D", alias($._simple_amount, $.amount), optional($._rest_of_line)),
+          seq(choice("Y", "year"), $.year, optional($._rest_of_line)),
+          seq(alias(token(/apply[ \t]+year/), "apply year"), $.year, optional($._rest_of_line)),
+          seq(alias(token(/apply[ \t]+account/), "apply account"), $.account),
+          alias(token(/end[ \t]+apply[ \t]+account/), "end apply account"),
+          alias(token(/end[ \t]+apply[ \t]+year/), "end apply year"),
+          seq(alias(token(/end[ \t]+aliases/), "end aliases"), optional($._rest_of_line)),
+          // Ledger's; hledger wants the kind of block named
+          alias(token(/end[ \t]+apply/), "end apply"),
           "end",
           seq("alias", $._rest_of_line),
         ),
         optional($.comment),
-        $._newline,
+        $._eol,
         repeat($._subdirective),
-      ),
+      )),
 
-    _subdirective: ($) => seq($._whitespace, /[^\r\n]*/, $._newline),
+    year: () => /\d+/,
+    time: () => token(/\d\d:\d\d(:\d\d)?([+-]\d{4})?/),
+    tag_name: () => token(prec(-1, /[^\s]+/)),
+    _payee: () => token(prec(-1, choice(/"[^"\r\n]*"/, /[^\s;][^\r\n;]*/))),
+    filepath: () => token(prec(-1, /[^\s;]+([ \t]+[^\s;]+)*/)),
+
+    _subdirective: ($) =>
+      seq($._indent, choice($.comment, $._rest_of_line), $._eol),
+
+    // -- Comments and ignored lines
 
     comment_block: ($) =>
       prec.right(seq(
-        choice("comment", "test"),
-        $._newline,
-        repeat(seq(/[^\r\n]*/, $._newline)),
-        optional(seq(token(seq("end", / +/, "comment")), $._newline)),
+        token(prec(1, /comment[ \t]*\r?\n/)),
+        repeat(choice(token(prec(2, /[^\r\n]+/)), $._newline)),
+        optional(seq(alias(token(prec(3, /end comment[ \t]*/)), "end comment"), $._eol)),
       )),
 
-    comment_line: ($) => prec.right(seq($._comment, optional($._newline))),
-    comment: ($) => $._comment,
+    // On a line of its own, a comment can start with ; # or *
+    comment_line: ($) => seq(token(/[;#*%|][^\r\n]*/), $._eol),
+    // After something else, or indented under it, only with ;
+    comment: () => token(/;[^\r\n]*/),
 
-    // Lines ignored by the parser: legacy directives, embedded timeclock, etc.
-    _ignored_line: ($) => seq($._ignored_keyword, optional(/[^\r\n]+/), $._newline, repeat($._subdirective)),
+    // Directives hledger accepts and ignores, for Ledger compatibility
+    _ignored_line: ($) =>
+      prec.right(seq(
+        optional(choice("!", "@")),
+        $._ignored_keyword,
+        optional($._rest_of_line),
+        $._eol,
+        repeat($._subdirective),
+      )),
     _ignored_keyword: () => token(choice(
-      // Embedded timeclock entries
-      seq(/[io]/, / +/),
-      // Legacy ledger directives
-      "apply fixed", "apply tag", "assert", "bucket",
+      /[io] +/, // embedded timeclock entries
+      "apply fixed", "apply tag", "bucket",
       /A /, /C /, "capture", "check", "define",
       "end apply fixed", "end apply tag", "end tag",
-      "expr", /N /, "value", "python", "eval",
-      // Star/percent/pipe comment lines
-      "*", "%", "|",
-      // Old-style directives with ! prefix
-      seq("!", /[A-Za-z]/),
-      // Old-style @ directives
-      seq("@", /[a-z]/),
-      // Command-line flags (ignored)
-      /--[a-z]/,
+      "expr", /N /, "value", "eval", "test",
+      "--",
     )),
 
-    filepath: () =>
-      token(
-        seq(
-          /[^\r\n;#\s]+/, // first path segment (required)
-          /([ \t]+[^\r\n;#\s]+)*/, // additional segments with spaces (not newlines)
-        ),
-      ),
+    // Runs over blank lines, for as long as lines are indented
+    _python_block: ($) =>
+      prec.right(seq(
+        optional(choice("!", "@")),
+        "python",
+        optional($._rest_of_line),
+        $._eol,
+        repeat(choice($._subdirective, $._newline)),
+      )),
 
-    _rest_of_line: () => /[^\r\n]+/,
-    _comment: () => token(seq(/[ \t]*/, /[;#]/, /[^\r\n]*/)),
+    _rest_of_line: () => token(prec(-2, /[^\s][^\r\n]*/)),
 
-    // Commodity when followed by number with no space (EUR6024) - letters only
-    _commodity_prefix: () =>
-      choice(
-        // Unicode letter commodities - NO digits (so EUR6024 splits as EUR + 6024)
-        // Includes Lu (uppercase), Lt (titlecase), Lo (CJK/other letters)
-        token(seq(/[\p{Lu}\p{Lt}\p{Lo}]/u, /[\p{L}]*/u)),
-        // Letter(s) followed by currency symbol (C$, R$, etc.)
-        token(seq(/[\p{L}]+/u, /[\$€£¥₹₿₴]/)),
-        // Currency symbols
-        /\$|€|£|¥|₹|₿|₴|元|руб/,
-        // Quoted commodities
-        token(seq('"', /[^"]+/, '"')),
-      ),
+    // -- Dates
 
-    // Commodity when separated by space (100 VTI2, 0.5 h) - allows digits and lowercase
-    _commodity: () =>
-      choice(
-        // Unicode letter commodities (USD, EUR, VTI2, h, etc.)
-        token(seq(/[\p{L}]/u, /[\p{L}\p{N}]*/u)),
-        // Currency symbols
-        /\$|€|£|¥|₹|₿|₴|元|руб/,
-        // Quoted commodities like "Chocolate Frogs"
-        token(seq('"', /[^"]+/, '"')),
-      ),
-
-    // Commodity immediately after number (1A, 100USD, 0.5h) - no leading digit
-    _commodity_suffix: () =>
-      choice(
-        // Letter commodities (A, USD, EUR, h)
-        token(seq(/[\p{L}]/u, /[\p{L}]*/u)),
-        // Currency symbols
-        /\$|€|£|¥|₹|₿|₴|元|руб/,
-        // Quoted commodities
-        token(seq('"', /[^"]+/, '"')),
-      ),
-
-    _number: () => {
-      const digit = /\d+/;
-      const thousand = /\d{3}/;
-      const thousands_comma = seq(digit, repeat(seq(",", thousand))); // 1,234,567
-      const thousands_dot = seq(digit, repeat(seq(".", thousand))); // 1.234.567
-      const decimal_dot = seq(".", digit); // .50
-      const decimal_comma = seq(",", digit); // ,50
-      const scientific = seq(/[eE]/, optional(/[+-]/), digit);
-
-      return token(
-        seq(
-          optional("-"),
-          choice(
-            // Format 1: 1,234.56 (comma thousands, dot decimal)
-            seq(thousands_comma, optional(decimal_dot)),
-            // Format 2: 1.234,56 (dot thousands, comma decimal)
-            seq(thousands_dot, optional(decimal_comma)),
-            // Format 3: Simple number with optional decimal (including trailing dot: 1.)
-            seq(digit, optional(seq(/[,.]/, optional(digit)))),
-            // Format 4: Leading decimal/separator (.5, ,5, ,100.0, .100,0)
-            seq(/[,.]/, optional(seq(digit, optional(seq(/[,.]/, digit))))),
-          ),
-          optional(scientific),
-        ),
-      );
-    },
-
-    // Shared date pattern used by both date and interval rules
     date: ($) =>
       choice(
-        // Full date with consistent separators (supports any length year)
-        seq($._year, "/", $._month, "/", $._day), // YYYY/MM/DD
-        seq($._year, "-", $._month, "-", $._day), // YYYY-MM-DD
-        seq($._year, ".", $._month, ".", $._day), // YYYY.MM.DD
-        // Partial date with consistent separators (when default year is set)
-        seq($._month, "/", $._day), // MM/DD
-        seq($._month, "-", $._day), // MM-DD
-        seq($._month, ".", $._day), // MM.DD
+        seq($._year, "/", $._month, "/", $._day),
+        seq($._year, "-", $._month, "-", $._day),
+        seq($._year, ".", $._month, ".", $._day),
+        // without a year, when a default year is set
+        seq($._month, "/", $._day),
+        seq($._month, "-", $._day),
+        seq($._month, ".", $._day),
       ),
-
     _year: () => token(prec(1, /\d\d\d\d\d*/)),
-    _month: () => /\d{1,2}/,
-    _day: () => /\d{1,2}/,
+    _month: () => /\d+/,
+    _day: () => /\d+/,
 
-    _whitespace: () => WHITESPACE,
     _newline: () => /\r?\n/,
   },
 });

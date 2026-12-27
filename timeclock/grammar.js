@@ -1,43 +1,39 @@
 /// <reference types="tree-sitter-cli/dsl" />
 // @ts-check
 
+// Tracks hledger-lib/Hledger/Read/TimeclockReader.hs in hledger 2.
+
 module.exports = grammar({
   name: "hledger_timeclock",
 
-  extras: () => [/ +/],
+  extras: () => [/[ \t]+/],
+
+  externals: ($) => [$.account, $._eol, $._error_sentinel],
 
   rules: {
     source_file: ($) =>
-      repeat(choice($.clock_in, $.clock_out, $.comment_line, $._newline)),
+      repeat(choice($.clock_in, $.clock_out, $.other_entry, $.comment_line, $._newline)),
 
-    // i DATETIME [ACCOUNT[  DESCRIPTION]] [; COMMENT]
+    // i DATETIME ACCOUNT[  DESCRIPTION][; COMMENT]
+    // (the account can be left out with --old-timeclock)
     clock_in: ($) =>
-      seq(
-        "i",
-        $.datetime,
-        optional($.content),
-        optional($.comment),
-        $._newline,
-      ),
+      seq("i", $.datetime, optional(seq($.account, optional($.description))), optional($.comment), $._eol),
 
-    // o DATETIME [ACCOUNT] [; COMMENT]
+    // o DATETIME[ ACCOUNT][; COMMENT]
     clock_out: ($) =>
-      seq(
-        "o",
-        $.datetime,
-        optional($.content),
-        optional($.comment),
-        $._newline,
-      ),
+      seq("o", $.datetime, optional($.account), optional($.comment), $._eol),
+
+    // Emacs' timeclock has these too. hledger reads and ignores them.
+    other_entry: ($) =>
+      seq(choice("b", "h", "O"), $.datetime, optional($.comment), $._eol),
 
     datetime: () =>
-      token(seq(/\d{4}[/-]\d{1,2}[/-]\d{1,2}/, / +/, /\d{2}:\d{2}(:\d{2})?/)),
+      token(/(\d+[-\/.])?\d{1,2}[-\/.]\d{1,2}[ \t]+\d\d:\d\d(:\d\d)?([+-]\d{4})?/),
 
-    // Everything between datetime and comment/newline
-    content: () => token(prec(-1, /[^\n;]+/)),
+    description: () => token(prec(-1, /[^\s;][^\r\n;]*/)),
 
-    comment: () => token(seq(";", /[^\n]*/)),
-    comment_line: ($) => seq(token(seq(/[;#]/, /[^\n]*/)), $._newline),
+    comment: () => token(/;[^\r\n]*/),
+    comment_line: ($) => seq(token(/[;#*][^\r\n]*/), $._eol),
     _newline: () => /\r?\n/,
   },
 });

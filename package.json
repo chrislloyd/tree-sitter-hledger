@@ -9,7 +9,7 @@
     "codegen": "node src/extract-tests.js && cd journal && npx tree-sitter test --update && cd ../timeclock && npx tree-sitter test --update && cd ../timedot && npx tree-sitter test --update && cd ../csv && npx tree-sitter test --update",
     "test": "cd journal && npx tree-sitter test && cd ../timeclock && npx tree-sitter test && cd ../timedot && npx tree-sitter test && cd ../csv && npx tree-sitter test",
     "fuzz": "node src/diff-fuzz.js",
-    "fuzz:bugs": "node src/diff-fuzz.js --bugs"
+    "check": "node src/diff-fuzz.js --corpus && node src/diff-fuzz.js --corpus --format csv && node src/diff-fuzz.js --corpus --format timedot && node src/diff-fuzz.js --corpus --format timeclock"
   },
   "dependencies": {
     "nan": "^2.22.2"

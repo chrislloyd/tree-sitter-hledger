@@ -17,6 +17,10 @@
           },
           {
             "type": "SYMBOL",
+            "name": "other_entry"
+          },
+          {
+            "type": "SYMBOL",
             "name": "comment_line"
           },
           {
@@ -41,8 +45,25 @@
           "type": "CHOICE",
           "members": [
             {
-              "type": "SYMBOL",
-              "name": "content"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "SYMBOL",
+                  "name": "account"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "SYMBOL",
+                      "name": "description"
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
             {
               "type": "BLANK"
@@ -63,7 +84,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
         }
       ]
     },
@@ -83,7 +104,7 @@
           "members": [
             {
               "type": "SYMBOL",
-              "name": "content"
+              "name": "account"
             },
             {
               "type": "BLANK"
@@ -104,55 +125,75 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
+        }
+      ]
+    },
+    "other_entry": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "b"
+            },
+            {
+              "type": "STRING",
+              "value": "h"
+            },
+            {
+              "type": "STRING",
+              "value": "O"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "datetime"
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "comment"
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_eol"
         }
       ]
     },
     "datetime": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "PATTERN",
-            "value": "\\d{4}[/-]\\d{1,2}[/-]\\d{1,2}"
-          },
-          {
-            "type": "PATTERN",
-            "value": " +"
-          },
-          {
-            "type": "PATTERN",
-            "value": "\\d{2}:\\d{2}(:\\d{2})?"
-          }
-        ]
+        "type": "PATTERN",
+        "value": "(\\d+[-\\/.])?\\d{1,2}[-\\/.]\\d{1,2}[ \\t]+\\d\\d:\\d\\d(:\\d\\d)?([+-]\\d{4})?"
       }
     },
-    "content": {
+    "description": {
       "type": "TOKEN",
       "content": {
         "type": "PREC",
         "value": -1,
         "content": {
           "type": "PATTERN",
-          "value": "[^\\n;]+"
+          "value": "[^\\s;][^\\r\\n;]*"
         }
       }
     },
     "comment": {
       "type": "TOKEN",
       "content": {
-        "type": "SEQ",
-        "members": [
-          {
-            "type": "STRING",
-            "value": ";"
-          },
-          {
-            "type": "PATTERN",
-            "value": "[^\\n]*"
-          }
-        ]
+        "type": "PATTERN",
+        "value": ";[^\\r\\n]*"
       }
     },
     "comment_line": {
@@ -161,22 +202,13 @@
         {
           "type": "TOKEN",
           "content": {
-            "type": "SEQ",
-            "members": [
-              {
-                "type": "PATTERN",
-                "value": "[;#]"
-              },
-              {
-                "type": "PATTERN",
-                "value": "[^\\n]*"
-              }
-            ]
+            "type": "PATTERN",
+            "value": "[;#*][^\\r\\n]*"
           }
         },
         {
           "type": "SYMBOL",
-          "name": "_newline"
+          "name": "_eol"
         }
       ]
     },
@@ -188,12 +220,25 @@
   "extras": [
     {
       "type": "PATTERN",
-      "value": " +"
+      "value": "[ \\t]+"
     }
   ],
   "conflicts": [],
   "precedences": [],
-  "externals": [],
+  "externals": [
+    {
+      "type": "SYMBOL",
+      "name": "account"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_eol"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_error_sentinel"
+    }
+  ],
   "inline": [],
   "supertypes": [],
   "reserved": {}

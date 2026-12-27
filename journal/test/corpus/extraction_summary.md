@@ -1,8 +1,8 @@
-# Extraction Summary - 2026-03-10T14:05:49.180Z
+# Extraction summary
 
-journal: 580 tests
-csv: 62 tests
-timeclock: 10 tests
-timedot: 2 tests
+journal: 1511 tests
+csv: 117 tests
+timeclock: 16 tests
+timedot: 7 tests
 
-Total: 654 tests
+Total: 1651 tests

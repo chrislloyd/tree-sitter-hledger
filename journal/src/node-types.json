@@ -5,7 +5,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": true,
+      "required": false,
       "types": [
         {
           "type": "account_name",
@@ -62,11 +62,6 @@
     }
   },
   {
-    "type": "comment",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "comment_block",
     "named": true,
     "fields": {}
@@ -80,6 +75,29 @@
     "type": "commodity",
     "named": true,
     "fields": {}
+  },
+  {
+    "type": "cost_basis",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "amount",
+          "named": true
+        },
+        {
+          "type": "date",
+          "named": true
+        },
+        {
+          "type": "lot_label",
+          "named": true
+        }
+      ]
+    }
   },
   {
     "type": "cost_spec",
@@ -118,6 +136,16 @@
             "named": false
           }
         ]
+      },
+      "payee": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "payee",
+            "named": true
+          }
+        ]
       }
     },
     "children": {
@@ -141,11 +169,51 @@
           "named": true
         },
         {
+          "type": "cost_basis",
+          "named": true
+        },
+        {
+          "type": "cost_spec",
+          "named": true
+        },
+        {
           "type": "date",
           "named": true
         },
         {
           "type": "filepath",
+          "named": true
+        },
+        {
+          "type": "interval",
+          "named": true
+        },
+        {
+          "type": "lot_date",
+          "named": true
+        },
+        {
+          "type": "lot_note",
+          "named": true
+        },
+        {
+          "type": "query",
+          "named": true
+        },
+        {
+          "type": "tag_name",
+          "named": true
+        },
+        {
+          "type": "time",
+          "named": true
+        },
+        {
+          "type": "valuation",
+          "named": true
+        },
+        {
+          "type": "year",
           "named": true
         }
       ]
@@ -154,10 +222,15 @@
   {
     "type": "interval",
     "named": true,
+    "fields": {}
+  },
+  {
+    "type": "lot_date",
+    "named": true,
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "date",
@@ -191,11 +264,27 @@
           "named": true
         },
         {
+          "type": "cost_basis",
+          "named": true
+        },
+        {
           "type": "cost_spec",
           "named": true
         },
         {
+          "type": "lot_date",
+          "named": true
+        },
+        {
+          "type": "lot_note",
+          "named": true
+        },
+        {
           "type": "status",
+          "named": true
+        },
+        {
+          "type": "valuation",
           "named": true
         }
       ]
@@ -212,6 +301,10 @@
       "types": [
         {
           "type": "auto_posting_rule",
+          "named": true
+        },
+        {
+          "type": "comment",
           "named": true
         },
         {
@@ -278,6 +371,11 @@
     }
   },
   {
+    "type": "year",
+    "named": true,
+    "fields": {}
+  },
+  {
     "type": "!",
     "named": false
   },
@@ -286,11 +384,23 @@
     "named": false
   },
   {
+    "type": "(@)",
+    "named": false
+  },
+  {
+    "type": "(@@)",
+    "named": false
+  },
+  {
     "type": ")",
     "named": false
   },
   {
     "type": "*",
+    "named": false
+  },
+  {
+    "type": "+",
     "named": false
   },
   {
@@ -311,6 +421,26 @@
   },
   {
     "type": "=",
+    "named": false
+  },
+  {
+    "type": "=*",
+    "named": false
+  },
+  {
+    "type": "==",
+    "named": false
+  },
+  {
+    "type": "==*",
+    "named": false
+  },
+  {
+    "type": "@",
+    "named": false
+  },
+  {
+    "type": "@@",
     "named": false
   },
   {
@@ -346,12 +476,24 @@
     "named": false
   },
   {
+    "type": "apply account",
+    "named": false
+  },
+  {
+    "type": "apply year",
+    "named": false
+  },
+  {
+    "type": "assert",
+    "named": false
+  },
+  {
     "type": "code",
     "named": true
   },
   {
     "type": "comment",
-    "named": false
+    "named": true
   },
   {
     "type": "commodity",
@@ -370,15 +512,59 @@
     "named": false
   },
   {
+    "type": "end aliases",
+    "named": false
+  },
+  {
+    "type": "end apply",
+    "named": false
+  },
+  {
+    "type": "end apply account",
+    "named": false
+  },
+  {
+    "type": "end apply year",
+    "named": false
+  },
+  {
+    "type": "end comment",
+    "named": false
+  },
+  {
     "type": "filepath",
     "named": true
+  },
+  {
+    "type": "format",
+    "named": false
   },
   {
     "type": "include",
     "named": false
   },
   {
+    "type": "lot_label",
+    "named": true
+  },
+  {
+    "type": "lot_note",
+    "named": true
+  },
+  {
+    "type": "none",
+    "named": false
+  },
+  {
     "type": "payee",
+    "named": true
+  },
+  {
+    "type": "payee",
+    "named": false
+  },
+  {
+    "type": "python",
     "named": false
   },
   {
@@ -386,15 +572,47 @@
     "named": true
   },
   {
+    "type": "skip",
+    "named": false
+  },
+  {
+    "type": "some",
+    "named": false
+  },
+  {
     "type": "tag",
     "named": false
   },
   {
-    "type": "test",
-    "named": false
+    "type": "tag_name",
+    "named": true
+  },
+  {
+    "type": "time",
+    "named": true
+  },
+  {
+    "type": "valuation",
+    "named": true
   },
   {
     "type": "year",
+    "named": false
+  },
+  {
+    "type": "{",
+    "named": false
+  },
+  {
+    "type": "{{",
+    "named": false
+  },
+  {
+    "type": "}",
+    "named": false
+  },
+  {
+    "type": "}}",
     "named": false
   },
   {

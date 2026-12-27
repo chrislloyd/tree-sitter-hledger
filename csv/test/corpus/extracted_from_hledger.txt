@@ -2,8 +2,6 @@
 1__read_csv_to_hledger_journal_format
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -12,20 +10,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 2__reading_csv_with_in_field_and_out_field
 ==================
 
-10/2009/09,Flubber Co🎅,50,
-11/2009/09,Flubber Co🎅,,50
-RULES
 account1 Assets:MyAccount
 date %1
 date-format %d/%Y/%m
@@ -37,23 +39,38 @@ currency $
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 3__handle_conditions_assigning_multiple_fields
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -65,22 +82,33 @@ if Flubber
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line)
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value))))
 
 ==================
 4__read_csv_with_balance_field
 ==================
 
-10/2009/09,Flubber Co,50,123
-RULES
 fields date, description, amount, balance
 date-format %d/%Y/%m
 currency $
@@ -89,20 +117,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 5__read_csv_with_empty_balance_field
 ==================
 
-10/2009/09,Flubber Co,50,123
-11/2009/09,Blubber Co,60,
-RULES
 fields date, description, amount, balance
 date-format %d/%Y/%m
 currency $
@@ -111,21 +143,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 6__read_csv_with_only_whitespace_in_balance_field
 ==================
 
-10/2009/09,Flubber Co,50,123
-11/2009/09,Blubber Co,60,   
-RULES
 fields date, description, amount, balance
 date-format %d/%Y/%m
 currency $
@@ -134,25 +169,30 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 7__read_csv_with_rule_double_negating_column
 ==================
 
-date,payee,amount
-2009/10/9,Flubber Co,50
-2009/11/09,Merchant Credit,-60
-RULES
 skip 1
+
 currency $
+
 fields date, payee, payment
+
 amount -%payment
 account1 liabilities:bank
 account2 expense:other
@@ -160,24 +200,28 @@ account2 expense:other
 ---
 
 (source_file
-  (directive)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (directive
+    (value))
+  (assignment
+    (field)
+    (value))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 8__reading_with_custom_separator__ssv__semicolon_separated_
 ==================
 
-10/2009/09;Flubber Co🎅;50;
-11/2009/09;Flubber Co🎅;;50
-RULES
 account1 Assets:MyAccount
 date %1
 separator ;
@@ -190,24 +234,40 @@ currency $
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 9__read_csv_with_balance2_field
 ==================
 
-10/2009/09,Flubber Co,50,123
-RULES
 fields date, description, amount, balance2
 date-format %d/%Y/%m
 currency $
@@ -216,19 +276,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 10__read_csv_with_balance1_and_balance2_fields
 ==================
 
-10/2009/09,Flubber Co,50,321,123
-RULES
 fields date, description, amount, balance1, balance2
 date-format %d/%Y/%m
 currency $
@@ -237,19 +302,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 11__more_than_two_postings
 ==================
 
-10/2009/09,Flubber Co,50,321,123,0.234,VAT
-RULES
 fields date, description, amount, balance1, balance2, amount3,comment3
 date-format %d/%Y/%m
 currency $
@@ -260,21 +330,30 @@ account4 the:remainder
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 12__more_than_two_postings_and_different_currencies
 ==================
 
-10/2009/09,Flubber Co,50,321,123,£,0.234,VAT
-RULES
 fields date, description, amount, balance1, balance2, currency3, amount3,comment3
 date-format %d/%Y/%m
 currency $
@@ -285,22 +364,30 @@ account4 the:remainder
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 13__reading_csv_with_in_field_and_out_field__where_one_could_be_zero
 ==================
 
-10/2009/09,Flubber Co🎅,50,0
-11/2009/09,Flubber Co🎅,0.00,50
-RULES
 account1 Assets:MyAccount
 date %1
 date-format %d/%Y/%m
@@ -312,26 +399,38 @@ currency $
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 14__multiline_descriptions
 ==================
 
-10/2009/09,"Flubber Co
-Co
-Co
-",50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -340,22 +439,24 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
 15__recursive_interpolation
 ==================
 
-myacct,10/2009/09,Flubber Co,50,
-RULES
 fields account1, date, description, amount-in, amount-out
 date-format %d/%Y/%m
 currency $
@@ -366,21 +467,56 @@ if Flubber
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line)
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (reference)))
+    (assignment
+      (field)
+      (value
+        (reference)))))
 
 ==================
-16__real_life_ish_paypal_parsing_example
+16____field__interpolation_syntax_for_protecting_field_names_from_adjacent_text
 ==================
 
-"12/22/2018","06:22:50","PST","Someone","Subscription Payment","Completed","USD","10.00","-0.59","9.41","someone@some.where","simon@joyful.com","123456789","Joyful Systems","","9KCXINCOME:UNKNOWNZXXAX","","57.60",""
-RULES
+skip 0
+fields date, accttype, amount
+account1 assets:%(accttype)checking
+account2 income
+
+---
+
+(source_file
+  (directive
+    (value))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+17__real_life_ish_paypal_parsing_example
+==================
+
 fields date, time, timezone, description, type, status_, currency, grossamount, feeamount, netamount, fromemail, toemail, code, itemtitle, itemid, referencetxnid, receiptid, balance, note
 account1 sm:assets:online:paypal
 amount1 %netamount
@@ -397,28 +533,55 @@ description %description for %itemtitle
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (csv_line)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference))))
 
 ==================
-17__show_that__415_is_fixed
+18__show_that__415_is_fixed
 ==================
 
-"2016/01/01","$1"
-"2016/02/02","$1,000.00"
-RULES
 account1 unknown
 amount %2
 date %1
@@ -427,74 +590,81 @@ date-format %Y/%m/%d
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference))))
 
 ==================
-18__conditional_skips
+19__conditional_skips
 ==================
 
-HEADER
-10/2009/09,Flubber Co,50
-MIDDLE SKIP THIS LINE
-AND THIS
-AND THIS ONE
-10/2009/09,Flubber Co,50
-*** END OF FILE ***
-More lines of the trailer here
-They all should be ignored
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
 account1 assets:myacct
+
 if HEADER
   skip
+
 if
 END OF FILE
   end
+
 if MIDDLE
   skip 3
 
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line))
-  (conditional_block)
-  (csv_line)
-  (directive)
+    (matcher
+      (pattern))
+    (assignment
+      (field)))
   (conditional_block
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-19__lines_with_just_balance__no_amount___1000_
+20__lines_with_just_balance__no_amount___1000_
 ==================
 
-2018-10-15,100
-2018-10-16,200
-2018-10-17,300
-RULES
 fields date,bal
+
 balance EUR %bal
 date-format %Y-%m-%d
 description Assets Update
@@ -504,39 +674,50 @@ account2 income
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-20__test_for__1001___empty_assignment_to_amount_show_not_eat_next_line
+21__test_for__1001___empty_assignment_to_amount_show_not_eat_next_line
 ==================
 
-2018-10-15,1
-RULES
 fields date,amount
 amount
 comment x
 
 ---
 
-(source_file)
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-21__amountless_postings_and_conditional_third_posting
+22__amountless_postings_and_conditional_third_posting
 ==================
 
-"12/22/2018","06:22:50","PST","Someone","Subscription Payment","Completed","USD","10.00","-0.59","9.41","someone@some.where","simon@joyful.com","123456789","Joyful Systems","","9KCXINCOME:UNKNOWNZXXAX","","57.60",""
-"12/22/2018","06:22:50","PST","Someone","Empty fee","Completed","USD","10.00","","6.66","someone@some.where","simon@joyful.com","987654321","Joyful Systems","","9KCXINCOME:UNKNOWNZXXAX","","99.60",""
-"12/22/2018","06:22:50","PST","Someone","Conditional Empty fee","Completed","USD","10.00","-1.23","7.77","someone@some.where","simon@joyful.com","10101010101","Joyful Systems","","9KCXINCOME:UNKNOWNZXXAX","","88.66",""
-RULES
 fields date, time, timezone, description, type, status_, currency, grossamount, feeamount, netamount, fromemail, toemail, code, itemtitle, itemid, referencetxnid, receiptid, balance, note
 account1 sm:assets:online:paypal
 amount1 %netamount
@@ -555,31 +736,60 @@ if Conditional Empty Fee
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (csv_line)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
   (conditional_block
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field))))
 
 ==================
-22__read_csv_with_balance_type_directive
+23__read_csv_with_balance_type_directive
 ==================
 
-10/2009/09,Flubber Co,50,123
-RULES
 fields date, description, amount, balance
 date-format %d/%Y/%m
 balance-type ==*
@@ -589,20 +799,26 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (directive
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-23__create_unbalanced_virtual_posting
+24__create_unbalanced_virtual_posting
 ==================
 
-10/2009/09,Flubber Co,50,123
-RULES
 fields date, description, amount, balance
 date-format %d/%Y/%m
 currency $
@@ -611,19 +827,24 @@ account1 (assets:myacct)
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-24__create_balanced_virtual_posting
+25__create_balanced_virtual_posting
 ==================
 
-10/2009/09,Flubber Co,50,-50
-RULES
 fields date, description, amount1, amount2
 date-format %d/%Y/%m
 currency $
@@ -633,20 +854,27 @@ account2 [assets:another-acct]
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-25__specify_reserved_word_whitespace_separator_in_rules
+26__specify_reserved_word_whitespace_separator_in_rules
 ==================
 
-2009/10/01	Flubber Co	50	123
-RULES
 fields date, description, amount, balance
 currency $
 account1 (assets:myacct)
@@ -655,19 +883,21 @@ separator TAB
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (directive
+    (value)))
 
 ==================
-26__manually_setting_hledger_s_default__expenses_unknown___income_unknown__names_works___1192_
+27__manually_setting_hledger_s_default__expenses_unknown___income_unknown__names_works___1192_
 ==================
 
-2020-01-01,5
-RULES
 fields date, amount
 account1 a
 account2 expenses:unknown
@@ -675,19 +905,19 @@ account2 expenses:unknown
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-27__query_by_description
+28__query_by_description
 ==================
 
-2020-01-01, 1
-2020-01-01, 2
-RULES
 fields date, desc
 if %desc 1
  description one
@@ -695,132 +925,120 @@ if %desc 1
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
+  (field_list
+    (value))
   (conditional_block
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-test_35
+test_36
 ==================
 
-2020-01-01, 1,
-RULES
 fields date, amount,
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive))
+  (field_list
+    (value)))
 
 ==================
-test_37
+test_38
 ==================
 
-2020-01-01, 1, a
-RULES
 fields date, amount, account1
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive))
+  (field_list
+    (value)))
 
 ==================
-30__leave_unknown_account_name_as_is_when_explicitly_set_by_user___1192__
+31__leave_unknown_account_name_as_is_when_explicitly_set_by_user___1192__
 ==================
 
-2020-01-01, 1, a
-RULES
 fields date, amount, account1
 account2 expenses:unknown
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-31__can_generate_a_transaction_with_amount_on_the_first_posting_only_
+32__can_generate_a_transaction_with_amount_on_the_first_posting_only_
 ==================
 
-2020-01-01, 1
-RULES
 fields date, amount1
 account2 b
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-32__can_generate_a_transaction_with_an_amount_on_the_second_posting_only_
+33__can_generate_a_transaction_with_an_amount_on_the_second_posting_only_
 ==================
 
-2020-01-01, 1
-RULES
 fields date, amount2
 account1 a
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-33__the_unnumbered_amount_rule_converts_posting_2_s_amount_to_cost_
+34__the_unnumbered_amount_rule_converts_posting_2_s_amount_to_cost_
 ==================
 
-2020-01-01, 1
-RULES
 fields date, amt
 amount  %amt @@ 1 EUR
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference))))
 
 ==================
-test_43
+test_44
 ==================
 
-2020-01-01,1,1
-RULES
 fields date, amount-out, amount2
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive))
+  (field_list
+    (value)))
 
 ==================
-35__tabular_rules_assigning_multiple_fields
+36__tabular_rules_assigning_multiple_fields
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -831,28 +1049,34 @@ Flubber,acct,cmt
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)))
 
 ==================
-36__tabular_rules_assigning_multiple_fields_followed_by_regular_rules
+37__tabular_rules_assigning_multiple_fields_followed_by_regular_rules
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
 account1 assets:myacct
 if,account2,comment
 Flubber,acct,cmt
+
 if
 Blubber
   account2   acct2
@@ -861,27 +1085,36 @@ Blubber
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (conditional_block)
-  (csv_line)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-37__tabular_rules_with_empty_values
+38__tabular_rules_with_empty_values
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -893,24 +1126,28 @@ Blubber,acct2,
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)))
 
 ==================
-38__tabular_rules_with_field_matchers_and_____separator
+39__tabular_rules_with_field_matchers_and_____separator
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -922,24 +1159,28 @@ if|account2|comment
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)))
 
 ==================
-39__insufficient_number_of_values_in_tabular_rules_error
+40__insufficient_number_of_values_in_tabular_rules_error
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -951,23 +1192,29 @@ if|account2|comment
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)))
 
 ==================
-40__unindented_condition_block_error
+41__unindented_condition_block_error
+:error
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -978,23 +1225,13 @@ comment cmt
 
 ---
 
-(source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (directive)
-  (directive))
+(source_file)
 
 ==================
-41__assignment_to_custom_field___1264____spaces_after_the_if___1120_
+42__assignment_to_custom_field___1264____spaces_after_the_if___1120_
+:error
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1002,28 +1239,18 @@ account1 assets:myacct
 if Flubber
   myaccount2 acct
   comment cmt
+
+
 account2 %myaccount2
 
 ---
 
-(source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block
-    (indented_line)
-    (indented_line))
-  (directive))
+(source_file)
 
 ==================
-42__rules_override_each_other_in_the_order_listed_in_the_file
+43__rules_override_each_other_in_the_order_listed_in_the_file
 ==================
 
-10/2009/09,Flubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1031,6 +1258,7 @@ account1 assets:myacct
 if Flubber
   account2 foo
   comment bar
+
 if 10/2009/09.*Flubber
   account2 acct
   comment cmt
@@ -1038,26 +1266,43 @@ if 10/2009/09.*Flubber
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line)
-    (indented_line))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value)))
   (conditional_block
-    (indented_line)
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-43__attempt_to_use_space_as_a_separator_in_the_tabular_rules
+44__attempt_to_use_space_as_a_separator_in_the_tabular_rules
+:error
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1068,25 +1313,12 @@ if account2 comment
 
 ---
 
-(source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (csv_line))
+(source_file)
 
 ==================
-44__handle_matchers_with___prefix
+45__handle_matchers_with___prefix
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1098,24 +1330,32 @@ if Flubber
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line)))
+    (matcher
+      (pattern))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-45__handle_matchers_with_both___and__
+46__handle_matchers_with_both___and__
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,50
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1127,80 +1367,74 @@ if Flubber
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
   (conditional_block
-    (indented_line)))
+    (matcher
+      (pattern))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-test_60
+test_61
 ==================
 
-2020-01-01,"1,000"
-2020-01-02,"1.000"
-RULES
 fields date,amount
 decimal-mark .
 
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value)))
 
 ==================
-test_62
+test_63
 ==================
 
-2020-01-01,"1,000"
-2020-01-02,"1.000"
-RULES
 fields date,amount
 decimal-mark ,
 
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value)))
 
 ==================
-48__account_aliases_work_when_reading_from_csv_
+49__account_aliases_work_when_reading_from_csv_
 ==================
 
-2020-01-01,10
-RULES
 fields date,amount
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive))
+  (field_list
+    (value)))
 
 ==================
-49__allow_for_whitespace_in_csv_amounts
+50__allow_for_whitespace_in_csv_amounts
 ==================
 
-2009-09-10,+ $20
-2009-09-10, $ +30
-2009-09-10, ( 40 ) 
-2009-09-10, $ - 50 
-2009-09-10,- $60 
-RULES
 fields date, amount
 date-format %Y-%m-%d
 account1 assets:myacct
@@ -1208,23 +1442,21 @@ account1 assets:myacct
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-50__handle_an_entry_with_all_zeros
+51__handle_an_entry_with_all_zeros
 ==================
 
-Date;Description;Category;Debit;Credit;Balance
-"2020-01-21","Client card point of sale fee",Fees,"0","0","1068.94"
-RULES
 skip 1
 fields date, description, category, amount-out, amount-in, balance
 currency $
@@ -1233,21 +1465,21 @@ account1 assets:bank:checking
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (directive
+    (value))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))
 
 ==================
-51__allow_unicode_field_references___1809_
+52__allow_unicode_field_references___1809_
 ==================
 
-Date, Description, Id, Amount
-12/11/2019, Foo, 123, 10.23
-RULES
 skip         1
 fields       date, description, unicöde, amount
 date-format  %d/%m/%Y
@@ -1256,107 +1488,99 @@ code         %unicöde
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive))
+  (directive
+    (value))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference))))
 
 ==================
-52__throw_an_error_when_unable_to_substitute_csv_templates
+53__throw_an_error_when_unable_to_substitute_csv_templates
 ==================
 
-"2021-12-23","caffe_siciliaexpenses:cibo:dolce","-10.5"
-RULES
 account1 assets:bank:checking
 fields date, description, account2, amount
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (assignment
+    (field)
+    (value))
+  (field_list
+    (value)))
 
 ==================
-53__we_can_t_parse_double_quotes_inside_an_unquoted_field__or_other_non_rfc4180_data____1966_
+54__we_can_t_parse_double_quotes_inside_an_unquoted_field__or_other_non_rfc4180_data____1966_
 ==================
 
-2022-01-01,B"B",C
-RULES
 fields date, b, c
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive))
+  (field_list
+    (value)))
 
 ==================
-54__a_top_level_skip_directive_is_able_to_skip_lines_which_would_fail_to_parse_as_csv____1967_
+55__a_top_level_skip_directive_is_able_to_skip_lines_which_would_fail_to_parse_as_csv____1967_
 ==================
 
-2022-01-01,B"B",C
-RULES
 skip 1
 fields date, b, c
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (directive
+    (value))
+  (field_list
+    (value)))
 
 ==================
-test_72
+test_73
 ==================
 
-title
-date, amount
-2023-01-01, 1
-RULES
 skip 2
 fields date, amount
 
 ---
 
 (source_file
-  (csv_line)
-  (directive)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (directive
+    (value))
+  (field_list
+    (value)))
 
 ==================
-test_74
+test_75
 ==================
 
-2022-01-01,1
-RULES
 fields date,amt
 account1 assets    %amt
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference))))
 
 ==================
-57__make_sure_transaction_tags_are_functional___2114___including_ones_on_subsequent_lines___2241_
+58__make_sure_transaction_tags_are_functional___2114___including_ones_on_subsequent_lines___2241_
 ==================
 
-2020-01-01, 1
-RULES
 fields date, desc
 if %desc 1
  comment  ttag:tval\nttag2:
@@ -1366,20 +1590,25 @@ if %desc 1
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
+  (field_list
+    (value))
   (conditional_block
-    (indented_line)
-    (indented_line)
-    (indented_line)))
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-59__handle_newlines_in_an_assignment_value__without_breaking_interpolations___2134_
+60__handle_newlines_in_an_assignment_value__without_breaking_interpolations___2134_
 ==================
 
-2023-01-01,1
-RULES
 fields date, amount
 account1 (a)
 comment \n %amount
@@ -1387,36 +1616,38 @@ comment \n %amount
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference))))
 
 ==================
-60__specify_ssv_prefix_and_no_extension
+61__specify_ssv_prefix_and_no_extension
 ==================
 
-12/11/2019;Foo;123;10.23
-RULES
 fields date, description, , amount
 date-format %d/%m/%Y
 
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference))))
 
 ==================
-61__tabular_rules_with_comments
+62__tabular_rules_with_comments
 ==================
 
-10/2009/09,Flubber Co,50
-10/2009/09,Blubber Co,150
-RULES
 fields date, description, amount
 date-format %d/%Y/%m
 currency $
@@ -1431,27 +1662,33 @@ if|account2|comment
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (directive)
-  (directive)
-  (directive)
-  (conditional_block)
-  (comment_line)
-  (csv_line)
-  (comment_line)
-  (csv_line)
-  (comment_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (comment_line)
+    (table_row)
+    (comment_line)
+    (table_row)
+    (comment_line)))
 
 ==================
-62__single_ampersands_within_a_matcher_are_part_of_the_regexp__not_an_and_operator____2352_
+63__single_ampersands_within_a_matcher_are_part_of_the_regexp__not_an_and_operator____2352_
 ==================
 
-2025-01-01,STOP & SHOP,100
-RULES
 fields date,description,amount
+
 if
 %description STOP & SHOP
     account1 expenses:food
@@ -1459,24 +1696,1711 @@ if
 ---
 
 (source_file
-  (csv_line)
-  (rules_marker)
-  (directive)
-  (conditional_block)
-  (csv_line)
-  (directive))
+  (field_list
+    (value))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
 
 ==================
-test_0
+64__when_a_directive_is_declared_more_than_once__the_last_declaration_wins____2539_
 ==================
 
-2009/1/1
-  a   $10 000.00
-  b  -$10 000.00
+fields date,description,amount
+date-format %m/%d/%Y
+date-format %Y-%m-%d
 
 ---
 
 (source_file
-  (csv_line)
-  (csv_line)
-  (csv_line))
+  (field_list
+    (value))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference)))
+  (directive
+    (value
+      (reference)
+      (reference)
+      (reference))))
+
+==================
+65__except_for_the_skip_directive__where_the_first_declaration_wins____2539_
+==================
+
+fields date,description,amount
+skip 1
+skip 2
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (directive
+    (value))
+  (directive
+    (value)))
+
+==================
+test_90
+==================
+
+fields date,description,comment,amount
+
+---
+
+(source_file
+  (field_list
+    (value)))
+
+==================
+test_92
+==================
+
+fields date,code,description,amount
+
+---
+
+(source_file
+  (field_list
+    (value)))
+
+==================
+test_94
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:bank:%cur
+amount1  %amt %cur
+if %type CONVERT
+ merge 1
+ account2 assets:bank:%cur_2
+ amount2  %amt_2 %cur_2
+if %type PAYMENT
+ account2 expenses:unknown
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference))))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+74__merge_n_combines_the_next_n_records__eg_a_three_row_trade_
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:broker:cash
+amount1 %amt %cur
+if %type TRADE
+ merge 2
+ account2 assets:broker:%cur_2
+ amount2 %amt_2 %cur_2
+ account3 expenses:fees
+ amount3 %amt_3 %cur_3
+ account4 assets:broker:cash
+ amount4 -%amt_3 %cur_3
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference)))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference)))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference)))))
+
+==================
+test_98
+==================
+
+merge 1
+date %1
+description %2
+account1 assets:bank:%4
+amount1 %3 %4
+account2 assets:bank:%4_2
+amount2 %3_2 %4_2
+
+---
+
+(source_file
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference))))
+
+==================
+test_100
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:a
+amount %amt %cur
+if %type CONVERT
+ merge 1
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+test_102
+==================
+
+skip 1
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:bank:%cur
+amount1  %amt %cur
+if %type CONVERT
+ merge 1
+ account2 assets:bank:%cur_2
+ amount2  %amt_2 %cur_2
+if %type PAYMENT
+ account2 expenses:unknown
+
+---
+
+(source_file
+  (directive
+    (value))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference))))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+78__a_merge_value_that_is_not_a_positive_number_is_an_error_
+==================
+
+fields date, type, desc, amt, cur
+account1 assets:a
+amount1 %amt %cur
+if %type CONVERT
+ merge 0
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+test_105
+==================
+
+fields date, date_2, desc, amt
+description %desc on %date_2
+account1 assets:a
+amount %amt USD
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference))))
+
+==================
+test_107
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:a
+amount %amt %cur
+if %cur_2 EUR
+ merge 1
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+test_110
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:bank:%cur
+amount1 %amt %cur
+if %type JUNK
+ skip
+if %type CONVERT
+ merge 1
+ account2 assets:bank:%cur_2
+ amount2 %amt_2 %cur_2
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))
+    (assignment
+      (field)
+      (value
+        (reference)))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (reference)))))
+
+==================
+test_112
+==================
+
+fields date, desc, amt, cur
+description %desc
+account1 assets:a
+amount1 %amt %cur
+account2 assets:b
+amount2 -90 %cur
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference))))
+
+==================
+test_114
+==================
+
+fields date, desc, amt
+account1 assets:a
+account2 expenses:misc
+amount %amt USD
+if shop
+ account2 expenses:shopping
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+test_117
+:error
+==================
+
+fields date, desc, amt
+description %desc
+amount %amt USD
+account1 assets:bank
+
+if
+; a comment between matchers
+groceries
+
+---
+
+(source_file)
+
+==================
+test_120
+==================
+
+fields date, desc, amt
+description %desc
+amount %amt USD
+account1 assets:bank
+if #special
+ account2 expenses:hash
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value))))
+
+==================
+86__comment_lines__indented_or_not__can_appear_within_an_ifs_table_
+==================
+
+fields date, desc, amt
+description %desc
+amount %amt USD
+account1 assets:bank
+
+if|account2|comment
+; a comment row
+fuel|expenses:fuel|vroom
+  ; an indented comment row
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (comment_line)
+    (table_row)
+    (comment_line)))
+
+==================
+87__trailing_whitespace_after_decimal_mark__balance_type_and_skip_values_is_ignored_
+==================
+
+skip 1  
+fields date, amount, balance
+decimal-mark ,  
+balance-type ==  
+account1 assets:bank
+
+---
+
+(source_file
+  (directive
+    (value))
+  (field_list
+    (value))
+  (directive
+    (value))
+  (directive
+    (value))
+  (assignment
+    (field)
+    (value)))
+
+==================
+88_________expressions_call_built_in_functions_on_csv_values_
+==================
+
+fields date, desc, cat, amt, cur, payee
+description %{default(%payee, upper(%desc))}
+account1 assets:bank:%{upper(%cur)}
+account2 expenses:%{lower(default(%cat, "misc"))}
+amount1 %{negate(%amt)} %{upper(%cur)}
+comment month:%{substr(%date, 1, 7)}, rest:%{concat(substr(%desc, 8), " ", trim("  x  "))}, name:%{capitalize(%desc)}, cat:%{capitalise(%cat)}, abs:%{abs(%amt)}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (assignment
+    (field)
+    (value
+      (expression)
+      (expression)))
+  (assignment
+    (field)
+    (value
+      (expression)
+      (expression)
+      (expression)
+      (expression)
+      (expression))))
+
+==================
+test_125
+==================
+
+fields date, desc, amt
+amount %amt USD
+account1 assets:bank
+description %{replace(%desc, " *ref#([0-9]+)", "")}
+if %desc at (.*)
+ account2 expenses:%{lower(\1)}
+ comment ref:%{replace(%desc, ".*ref#([0-9]+).*", "\1")}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (expression)))
+    (assignment
+      (field)
+      (value
+        (expression)))))
+
+==================
+90__the_separator_character_inside_a________expression_does_not_split_an_ifs_table_s_values_
+==================
+
+fields date, desc, amt
+amount %amt USD
+account1 assets:bank
+if,account2,comment
+fuel,expenses:%{replace(%desc, "u", "oo")},note:%{concat("a,b", "c")}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)))
+
+==================
+91__an_unknown_function_is_reported_when_reading_the_rules_
+==================
+
+fields date, desc, amt
+description %{uper(%desc)}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression))))
+
+==================
+92__so_is_a_wrong_number_of_arguments__or_a_syntax_error_in_an_expression_
+==================
+
+fields date, desc, amt
+description %{upper(%desc, %amt)}
+comment %{lower(%desc}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (assignment
+    (field)
+    (value
+      (expression))))
+
+==================
+93_
+==================
+
+fields date, desc, amt
+if fuel
+ comment %{lower(%desc}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (expression)))))
+
+==================
+test_131
+==================
+
+separator |
+fields date, amt
+account1 a
+amount 0
+comment %amt, negate:%{negate(%amt)}, abs:%{abs(%amt)}
+
+---
+
+(source_file
+  (directive
+    (value))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (expression)
+      (expression))))
+
+==================
+95__join_joins_its_texts_which_are_not_empty_or_all_whitespace__with_a_separator_between_them_
+==================
+
+fields date, desc, amt, ref
+amount %amt USD
+account1 assets:bank
+comment %{join(", ", concat("note:", %desc), %ref, "  ", "x")}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression))))
+
+==================
+test_135
+==================
+
+fields date, description, comment, amt
+amount %amt USD
+account1 assets:bank
+if amazon
+ comment %{join(", ", comment, "shop:amazon")}
+if refund
+ comment %{join(", ", comment, "refund:")}
+ comment %{comment} (checked)
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (expression))))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (expression)))
+    (assignment
+      (field)
+      (value
+        (expression)))))
+
+==================
+test_137
+==================
+
+comment desc:%{description}, acct:%{account2}, code:%{code}.
+fields date, description, amt
+amount %amt USD
+account1 assets:bank
+if cafe
+ account2 expenses:%{lower(description)}
+ description %{upper(description)}
+
+---
+
+(source_file
+  (assignment
+    (field)
+    (value
+      (expression)
+      (expression)
+      (expression)))
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (expression)))
+    (assignment
+      (field)
+      (value
+        (expression)))))
+
+==================
+98__an_unknown_hledger_field_name_is_reported_when_reading_the_rules_
+==================
+
+fields date, desc, amt
+description %{desc}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression))))
+
+==================
+99__so_are_hledger_field_references_which_form_a_loop_
+==================
+
+fields date, desc, amt
+comment %{description}
+if fuel
+ description %desc %{comment}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression)))
+  (conditional_block
+    (matcher
+      (pattern))
+    (assignment
+      (field)
+      (value
+        (reference)
+        (expression)))))
+
+==================
+100__substr_s_position_can_be_negative__counting_from_the_end_
+==================
+
+fields date, card
+account1 a
+amount 0
+comment last4:%{substr(%card, -4)}, mid:%{substr(%card, -8, 4)}, clamped:%{substr(%card, -99, 3)}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression)
+      (expression)
+      (expression))))
+
+==================
+101__a_substr_position_of_0_is_an_error_
+==================
+
+fields date, card
+comment %{substr(%card, 0)}
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (expression))))
+
+==================
+102__an_ifs_table_s_header_line__here_in_the_older_if__form__can_have_spaces_around_the_field_names__for_alignment_
+==================
+
+fields date, description, amount
+account1 a
+
+if|      account2          | comment  
+cafe   | expenses:dining   |note
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)))
+
+==================
+103__an_ifs_table_s_values_have_surrounding_whitespace_removed_
+==================
+
+fields date, description, amount
+account1 a
+
+if|account2              | comment
+cafe   | expenses:dining |   note
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)))
+
+==================
+test_145
+==================
+
+fields date, description, amount
+account1 a
+
+if|                 account2          | comment
+%amount [0-9]{4,}   |                   | TODO: large amount, check it
+cafe                | expenses:dining   |
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)))
+
+==================
+105__an_ifs_table_can_have_spaces_before_the_first_delimiter_too_
+==================
+
+fields date, description, amount
+account1 a
+
+ifs                | account2         | comment
+atm withdrawal fee | expenses:banking |
+cafe               | expenses:dining  | coffee
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)))
+
+==================
+106__ifs_needs_a_delimiter_
+:error
+==================
+
+fields date, description, amount
+ifs account2
+cafe|expenses:dining
+
+---
+
+(source_file)
+
+==================
+107__skip__end_and_merge_can_be_ifs_table_columns__they_act_on_lines_with_a_non_blank_value_
+==================
+
+fields date, type, desc, amt, cur
+description %desc
+account1 assets:bank:%cur
+amount1  %amt %cur
+
+ifs                 | account2           | amount2       | skip | merge | end
+%type PAYMENT       | expenses:food      |               |      |       |
+transfer to savings |                    |               | 1    |       |
+%type CONVERT       | assets:bank:%cur_2 | %amt_2 %cur_2 |      | 1     |
+%type STOP          |                    |               |      |       | 1
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (conditional_table
+    (table_header)
+    (table_row)
+    (table_row)
+    (table_row)
+    (table_row)))
+
+==================
+test_150
+==================
+
+fields date, cost, duty
+account1 assets:broker
+amount1  ₹%cost + ₹%duty
+account2 assets:cash
+amount2  -(₹%cost + ₹%duty)
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference))))
+
+==================
+test_153
+==================
+
+fields date, a, b, c, d, e
+account1 x
+amount1  %a
+account2 y
+amount2  %b
+account3 z
+amount3  %c
+account4 w
+amount4  %d
+account5 u
+amount5  %e
+account6 v
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+110__in_an_expression__a_parenthesised_value_groups_rather_than_negates_
+==================
+
+fields date, a
+account1 x
+amount1  %a + 2
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+test_156
+==================
+
+fields date, a, b
+currency $
+account1 x
+amount1  (%a + %b)
+account2 y
+amount2  -%a - $%b
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference))))
+
+==================
+112__results_of___are_rounded_to_the_entry_s_precision__as_in_journal_format_
+==================
+
+fields date, a
+account1 expenses:tax
+amount1  %a * 0.05
+account2 liabilities:card
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+113__likewise_results_of___
+==================
+
+fields date, a
+account1 x
+amount1  %a / 3
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+114__an__out_field_s_expression_result_is_negated__like_a_plain_value_
+==================
+
+fields date, a, b
+account1 x
+amount1-out  %a + %b
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+115__a_cost_can_follow_an_expression__and_applies_to_its_result_
+==================
+
+fields date, a, b
+account1 x
+amount1  %a + %b EUR @ $2
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+116__a_cost_can_be_an_expression_too__a_calculated_cost_is_kept_exact___2857__
+==================
+
+fields date, rate
+account1 x
+amount1  1 GBP @ 1 / %rate EUR
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+117__the_currency_rule_sets_a_default_commodity__amounts_which_already_have_one_keep_it_
+==================
+
+fields date, a, b
+currency $
+account1 x
+amount1  %a
+account2 y
+amount2  %b
+account3 z
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+test_164
+==================
+
+fields date, a, b
+currency $
+account1 x
+amount1  %a
+account2 y
+amount2  -(%b + 0)
+account3 z
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+119__a_currency_rule_s_value_can_be_an_amount_showing_the_symbol_s_position_and_spacing_
+==================
+
+fields date, a, b
+currency1 1 USD
+currency2 1EUR
+account1 x
+amount1  %a
+account2 y
+amount2  %b
+account3 z
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+120__such_an_amount_s_number_style_is_a_default_for_the_amounts__display_style_too_
+==================
+
+fields date, a
+decimal-mark .
+currency 1.000,00 EUR
+account1 x
+amount1  %a
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (directive
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+121__an_account_name_with_an_empty_part__eg_from_an_empty_field__is_an_error_
+==================
+
+fields date, a, cat
+account1 expenses:%cat
+amount1  %a
+account2 y
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value
+      (reference)))
+  (assignment
+    (field)
+    (value)))
+
+==================
+122__more_than_one_source_rule_is_an_error__since_only_one_would_be_used____2862_
+==================
+
+fields date, amount
+source ./a.csv
+source ./b.csv
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (directive
+    (value))
+  (directive
+    (value)))
+
+==================
+test_170
+==================
+
+fields date, cost
+decimal-mark ,
+account1 assets:b:{%date, %cost EUR}
+amount1 2 AAA
+account2 equity:x
+
+---
+
+(source_file
+  (field_list
+    (value))
+  (directive
+    (value))
+  (assignment
+    (field)
+    (value
+      (reference)
+      (reference)))
+  (assignment
+    (field)
+    (value))
+  (assignment
+    (field)
+    (value)))

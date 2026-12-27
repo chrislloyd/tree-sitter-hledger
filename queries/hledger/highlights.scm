@@ -1,67 +1,43 @@
-; Keywords and directives
+; Directives
 [
-  "account"
-  "commodity"
-  "P"
-  "include"
-  "alias"
-  "payee"
-  "tag"
-  "decimal-mark"
+  "account" "alias" "apply account" "apply year" "assert" "commodity" "D"
+  "decimal-mark" "end" "end aliases" "end apply" "end apply account"
+  "end apply year" "end comment" "format" "include" "none" "P" "payee" "skip"
+  "some" "tag" "Y" "year"
 ] @keyword
+(filepath) @string.special
+(tag_name) @attribute
+(payee) @string
 
-; Date components
-(date) @constant.numeric.date
-
-; Transaction status markers
-(status) @attribute
-
-; Transaction code (in parentheses)
-(code) @string.special
-
-; Description/payee text
+; Entries
+(date) @number
+(time) @number
+(year) @number
+(interval) @keyword
+(query) @string
+"~" @keyword
+(status) @keyword
+(code) @string
 (description) @string
+(account) @property
 
-; Account names
-(account) @variable
-
-; Virtual accounts (in parentheses or brackets)
-(posting (account) @variable.special
-  (#match? @variable.special "^\\(.*\\)$"))
-(posting (account) @variable.special
-  (#match? @variable.special "^\\[.*\\]$"))
-
-; Amounts and numbers
-(amount) @constant.numeric
-
-; Commodities (currency symbols and codes)
+; Amounts
+(amount) @number
 (commodity) @type
+(cost_spec) @operator
+(cost_spec (amount) @number)
+(balance_assertion) @operator
+(balance_assertion (amount) @number)
+(cost_basis) @operator
+(cost_basis (amount) @number)
+(cost_basis (date) @number)
+(lot_label) @string
+(lot_date) @operator
+(lot_date (date) @number)
+(lot_note) @string
+(valuation) @comment
+
+[ "(" ")" "[" "]" "{" "}" "{{" "}}" ] @punctuation.bracket
 
 ; Comments
-[
-  (comment)
-  (comment_line)
-] @comment
-
-; Balance assertions
-(balance_assertion) @operator
-(balance_assertion (amount) @constant.numeric)
-
-; Cost/price specifications
-(cost_spec) @operator
-(cost_spec (amount) @constant.numeric)
-
-; Periodic transaction marker and intervals
-"~" @keyword.repeat
-(interval) @keyword.repeat
-
-; Punctuation
-[
-  "("
-  ")"
-  "["
-  "]"
-] @punctuation.bracket
-
-; Error nodes
-(ERROR) @error
+[ (comment) (comment_line) (comment_block) ] @comment
